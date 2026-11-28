@@ -2,7 +2,7 @@
 
 **Learned, safety-checked beam hopping for a LEO satellite, with every decision audited.**
 
-[![Tests](https://img.shields.io/badge/tests-171%20passing-2ea44f)](#testing)
+[![Tests](https://img.shields.io/badge/tests-175%20passing-2ea44f)](#testing)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU-ee4c2c)](https://pytorch.org/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
@@ -34,26 +34,35 @@ OrbitFlow forecasts demand, chooses beams with a reinforcement-learned policy, a
 
 ## Key results
 
-Measured on 100 paired test episodes, averaged over 5 independently trained models. None of these episodes were used in training or model selection.
+Measured on 100 paired test episodes, averaged over 5 independently trained models. None of these episodes were used in training, model selection or setting the hybrid's switch threshold.
 
 **Read this first.** In the 58-cell pass, cells have line of sight in only 36% of cell-slots, and a cell without it cannot be decoded by any beam. About 97% of late time-critical data comes from those moments, so every competent scheduler sits near 12–13% total lateness. The first column counts only late data that a beam *could* have delivered; that is where scheduling choices show.
+
+**OrbitFlow's controller is a hybrid.** BRIDGE, the learned policy, schedules by default. An out-of-distribution monitor compares live telemetry (line of sight, link strength, total demand) with BRIDGE's training traffic and hands control to the hand-written predictive rule when it drifts too far. The threshold is the 99th percentile of the monitor score on training-split episodes (1% false alarms); no test condition was used to set it.
 
 | Recorded pass | Late data a beam could have served | All late time-critical data | Mean delay | Throughput | Beam switches per slot |
 |---|---:|---:|---:|---:|---:|
 | Fixed rotation | 36.27% | 38.0% | 128.6 ms | 830 Mbps | 11.54 |
 | Reactive greedy | 1.35% | 12.7% | 81.8 ms | 1256 Mbps | 7.20 |
-| Hand-written rule | **1.07%** | 12.5% | 83.1 ms | 1246 Mbps | 7.28 |
+| Hand-written rule | 1.07% | 12.5% | 83.1 ms | 1246 Mbps | 7.28 |
 | Behaviour clone | 1.19% | 12.5% | 82.4 ms | 1267 Mbps | 7.16 |
 | BRIDGE, no forecast | 1.96% | 13.1% | 87.6 ms | 1136 Mbps | 7.45 |
-| **BRIDGE** | 1.20% | 12.5% | 83.4 ms | 1233 Mbps | 7.34 |
+| BRIDGE alone | 1.20% | 12.5% | 83.4 ms | 1233 Mbps | 7.34 |
+| **OrbitFlow (BRIDGE + monitor)** | **1.07%** | 12.5% | 83.1 ms | 1246 Mbps | 7.28 |
 
-BRIDGE beat Reactive on serviceable late data in 92 of 100 paired episodes (Wilcoxon signed-rank, Holm-corrected p < 0.001, rank-biserial r = −0.97). **It is not the best scheduler on this pass:** the hand-written predictive rule is lower, and BRIDGE ends close to the behaviour clone it was initialised from.
+OrbitFlow beat Reactive on serviceable late data in all 100 paired episodes (−0.28 points, 95% CI −0.30 to −0.26; Wilcoxon signed-rank, Holm-corrected p < 0.001). **On this pass the monitor hands control to the rule from the first slot**, because the recorded demand profile differs from the synthetic training traffic, so OrbitFlow's result here *is* the rule's result.
 
-Across all 20 test conditions, BRIDGE is lower than Reactive on serviceable late data in 14, tied in 2 (50% traffic, pass shifted +20 slots) and worse in 4 (random bursts, 125% and 150% traffic, channel −6 dB). Its mean delay is higher than Reactive's in every condition, by 1.3–14 ms.
+Across all 20 test conditions, OrbitFlow is lower than Reactive on serviceable late data in **18** and worse in 2 (random bursts 1.87% vs 1.48%; pass shifted −20 slots 3.72% vs 3.68%). It is the best or tied-best controller in 12 of 20, and never the worst learned option: on a 6 dB worse channel it is at 1.72% where BRIDGE alone is at 3.10%. BRIDGE alone beats Reactive in 14 of 20. Mean delay is higher than Reactive's in every condition, by 1.3–23 ms.
+
+| When the monitor hands over (100 runs per condition) | Share of runs |
+|---|---:|
+| Synthetic traffic like the training data (calm, hotspots, mixed) | 0% |
+| Gradual surge / random bursts | 25% / 5% |
+| Recorded pass and every stress condition built on it | 100% |
 
 | Other measures | Result |
 |---|---|
-| Second demand column (`pass:arrivals`, ~2× the requested rate) | Serviceable late data 10.87% → 8.59% against Reactive |
+| Second demand column (`pass:arrivals`, ~2× the requested rate) | Serviceable late data 10.87% → 7.03% against Reactive, at +23 ms mean delay |
 | Flood scenario, 30 runs | Breaches of a test power limit: 27.1 slots (Reactive), 23.0 (BRIDGE alone) → **0** with agents |
 | Emergency data served in that flood | 29.2% Reactive, 25.6% BRIDGE alone, 22.0% OrbitFlow. The baselines serve more partly by breaking the limit; emergency cells are often out of line of sight |
 | Forecast error at gradual demand surges | 76% lower than repeating the last value |
@@ -63,10 +72,11 @@ Across all 20 test conditions, BRIDGE is lower than Reactive on serviceable late
 
 ### Trade-offs
 
+- **On real data the rule is in control.** The learned policy is used where it was trained; training it on pass-like demand, so the monitor keeps it in control on the real pass, is the next step.
 - **The scheduling problem got easier per beam.** With 12 beams for 58 cells, covering the six hotspots and whichever cells have line of sight already captures most of the value, so simple rules come close.
-- **Delay:** BRIDGE puts time-critical data first, so mean delay is 1.3–14 ms higher than Reactive's.
-- **Forecasting:** the GRU helps at gradual ramps but is worse than repeating the last value on random bursts and on the recorded pass, where a gradient-boosted model is best. BRIDGE without the forecast is still clearly worse on the recorded pass (1.96% vs 1.20%).
-- **Generalisation:** all training uses one pass geometry; shifting the pass by 20 slots removes BRIDGE's advantage.
+- **Delay:** time-critical data goes first, so mean delay is 1.3–23 ms higher than Reactive's.
+- **Forecasting:** the GRU helps at gradual ramps but is worse than repeating the last value on random bursts and on the recorded pass. BRIDGE without the forecast is still clearly worse on the recorded pass (1.96% vs 1.20%).
+- **A retraining attempt failed.** Rewarding serviceable lateness with pass-shift and line-of-sight augmentation improved synthetic traffic but made BRIDGE worse on the recorded pass and under stress (14 → 8 wins against Reactive), so it was not deployed. See [docs/REPORT.md](docs/REPORT.md).
 - **Agent cost:** the agents give up some emergency throughput in exchange for zero limit breaches.
 
 The full statistics are in [docs/REPORT.md](docs/REPORT.md).
@@ -138,7 +148,7 @@ The "Ask anything" and "Run it live" features need the API. They switch off, and
 ```mermaid
 flowchart LR
     A[Observe<br/>lagged telemetry] --> B[Predict<br/>residual GRU + gate]
-    B --> C[Decide<br/>BRIDGE PPO policy]
+    B --> C[Decide<br/>BRIDGE PPO + OOD monitor<br/>rule fallback]
     C --> D[Deliberate<br/>4 rule-based agents]
     E[(Evidence<br/>69 documents)] -.precomputed.-> D
     D --> F[Guard<br/>hard limits]
@@ -151,6 +161,7 @@ flowchart LR
 |---|---|
 | **Forecaster** | GRU that learns corrections to repeating the last value. It predicts 3 slots ahead, and falls back when its recent error is high. A leak test proves future demand can't affect it. |
 | **BRIDGE** | Permutation-equivariant actor-critic trained with PPO. Gumbel-Top-K samples beams with an exact Plackett-Luce probability, and a Dirichlet splits power. About 38,600 parameters. |
+| **OOD monitor** | Z-scores line-of-sight fraction, mean LOS link gain and total demand against per-slot training statistics; an EWMA above the training-set 99th percentile latches control to the hand-written rule (`bridge/hybrid.py`, fitted by `scripts/fit_hybrid.py`). |
 | **Agents** | Network, Policy, Safety and Supervisor, each seeing only its own events. These are deterministic rules, chosen so time-critical decisions stay predictable. There is no LLM in the system. |
 | **Guard** | Enforces beam count, power budget, power floors, signalling deadlines and per-cell caps. It schedules signalling service early, protects selected emergency beams during proactive scheduling, and rejects infeasible hard constraints instead of returning an invalid action. It runs in every configuration; raw model output never reaches the twin. |
 | **Knowledge base** | Section-aware chunks with page numbers and checksums. BM25 was the best retriever tested. A quote that isn't verbatim in its source is dropped, and off-topic questions are refused. |

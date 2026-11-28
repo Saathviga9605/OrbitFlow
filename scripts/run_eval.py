@@ -223,7 +223,7 @@ def main(fast=False):
 
     web = os.path.join(ROOT, "dashboard", "frontend", "public", "data")
     os.makedirs(web, exist_ok=True)
-    for f in ["flood_mc", "whatif_grid", "flood_replay", "kb_report", "gaps", "predictor_metrics", "multirun", "ppo_summary", "retrieval_eval"]:
+    for f in ["flood_mc", "whatif_grid", "flood_replay", "kb_report", "gaps", "predictor_metrics", "multirun", "hybrid_handover", "ppo_summary", "retrieval_eval"]:
         shutil.copy(os.path.join(RESULTS, f + ".json"), web)
     for f in os.listdir(os.path.join(RESULTS, "studies")):
         shutil.copy(os.path.join(RESULTS, "studies", f), os.path.join(web, "study_" + f))

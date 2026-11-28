@@ -11,7 +11,8 @@ const CHAPTERS = ['chase', 'loop', 'mission', 'evidence', 'lab', 'game', 'knowle
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Data keys used in results files -> translation keys for their display names
-const CTRL = { 'Static round-robin': 'ctrl.static', 'Reactive greedy': 'ctrl.reactive', 'Heuristic-predictive': 'ctrl.rule', BC: 'ctrl.bc', 'BRIDGE no-forecast': 'ctrl.nofc', BRIDGE: 'ctrl.bridge', 'BRIDGE alone': 'ctrl.alone', OrbitFlow: 'ctrl.orbitflow' };
+const CTRL = { 'Static round-robin': 'ctrl.static', 'Reactive greedy': 'ctrl.reactive', 'Heuristic-predictive': 'ctrl.rule', BC: 'ctrl.bc', 'BRIDGE no-forecast': 'ctrl.nofc', BRIDGE: 'ctrl.bridge', 'BRIDGE alone': 'ctrl.alone', OrbitFlow: 'ctrl.orbitflow', 'OrbitFlow hybrid': 'ctrl.hybrid' };
+const HY = 'OrbitFlow hybrid';
 
 function More({ label, children }) {
   const { t } = useI18n();
@@ -59,7 +60,7 @@ function Hero({ d }) {
         <p className="lede">{t('hero.lede')}</p>
         <div className="hero-cta"><a className="cue" href="#loop">{t('hero.cta1')}</a><a className="cue ghost" href="#ops">{t('hero.cta2')}</a></div>
         <dl className="hero-stats">
-          <div><dt>{t('hero.stat1')}</dt><dd dir="ltr"><Count to={real['Reactive greedy'].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /> <span>→</span> <Count to={real.BRIDGE.rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /></dd></div>
+          <div><dt>{t('hero.stat1')}</dt><dd dir="ltr"><Count to={real['Reactive greedy'].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /> <span>→</span> <Count to={real[HY].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /></dd></div>
           <div><dt>{t('hero.stat2')}</dt><dd dir="ltr"><Count to={d.study_latency.critical_path_total.mean} format={(v) => `${v.toFixed(1)} ms`} /></dd></div>
           <div><dt>{t('hero.stat3')}</dt><dd dir="ltr"><Count to={d.flood_mc.controllers['BRIDGE alone'].cap_violation_slots.mean} /> <span>→</span> {d.flood_mc.controllers.OrbitFlow.cap_violation_slots.mean.toFixed(0)}</dd></div>
         </dl>
@@ -98,7 +99,7 @@ function Chase({ d }) {
         <p className="note" style={{ margin: 0 }}>{t('chase.per100')}</p>
         <div className="waffles">
           <Waffle late={real['Reactive greedy'].rt_sla_violation_servable.mean} label={t('chase.late_simple')} color="var(--reactive)" />
-          <Waffle late={real.BRIDGE.rt_sla_violation_servable.mean} label={t('chase.late_of')} color="var(--beam)" />
+          <Waffle late={real[HY].rt_sla_violation_servable.mean} label={t('chase.late_of')} color="var(--beam)" />
         </div>
       </div>
       <div className="panel" style={{ marginTop: 16 }}>
@@ -113,7 +114,7 @@ function Chase({ d }) {
           ))}
         </div>
       </div>
-      <p className="insight">{t('chase.insight', { a: pct(real['Reactive greedy'].rt_sla_violation_servable.mean, 2), b: pct(real.BRIDGE.rt_sla_violation_servable.mean, 2), c: real.BRIDGE.beam_switches_per_slot.mean.toFixed(1), e: real['Reactive greedy'].beam_switches_per_slot.mean.toFixed(1) })}</p>
+      <p className="insight">{t('chase.insight', { a: pct(real['Reactive greedy'].rt_sla_violation_servable.mean, 2), b: pct(real[HY].rt_sla_violation_servable.mean, 2), c: real[HY].beam_switches_per_slot.mean.toFixed(1), e: real['Reactive greedy'].beam_switches_per_slot.mean.toFixed(1) })}</p>
     </div></section>
   );
 }
@@ -308,6 +309,29 @@ const SCEN = ['pass:recorded', 'pass:arrivals', 'kind:block', 'kind:event_surge'
 const ROBUST = ['pass:recorded', 'pass:arrivals', 'intensity:0.5', 'intensity:1.25', 'intensity:1.5', 'channel:+3dB', 'channel:-3dB', 'channel:-6dB', 'outage:0.25', 'pass_shift:20', 'init_backlog:50ms'];
 const pv = (p) => (p == null ? 'n/a' : p < 0.001 ? '<0.001' : p.toFixed(3));
 
+const HAND = ['kind:normal', 'kind:block', 'kind:event_surge', 'kind:bursty', 'kind:mixed', 'pass:recorded', 'intensity:1.5', 'channel:-6dB', 'pass_shift:20'];
+function Handover({ d }) {
+  const { t } = useI18n();
+  const h = d.hybrid_handover; const C = d.multirun.conditions;
+  if (!h) return null;
+  let w = 0, l = 0, best = 0; const ks = Object.keys(C);
+  ks.forEach((k) => {
+    const P = C[k].policies; const v = P[HY].rt_sla_violation_servable.mean; const c = C[k].vs_reactive.rt_sla_violation_servable[HY];
+    if ((c.p_holm ?? 1) < 0.05) { if (v < P['Reactive greedy'].rt_sla_violation_servable.mean) w += 1; else l += 1; }
+    if (v <= Math.min(...Object.values(P).map((p) => p.rt_sla_violation_servable.mean)) + 0.0002) best += 1;
+  });
+  return (
+    <div className="panel" style={{ marginTop: 12 }}>
+      <h4>{t('hand.h')}</h4><p className="sub">{t('hand.sub', { n: h.meta.episodes * h.meta.training_seeds })}</p>
+      <div className="scroll"><table><thead><tr><th>{t('hand.cond')}</th><th className="n">{t('hand.rate')}</th><th className="n">{t('ctrl.bridge')}</th><th className="n">{t('ctrl.rule')}</th><th className="n">{t('ctrl.hybrid')}</th></tr></thead><tbody>
+        {HAND.map((k) => { const P = C[k].policies; const r = h.conditions[k]; return <tr key={k}><td>{t(`cond.${k}`)}</td><td className="n">{pct(r.handover_rate, 0)}</td><td className="n">{pct(P.BRIDGE.rt_sla_violation_servable.mean, 2)}</td><td className="n">{pct(P['Heuristic-predictive'].rt_sla_violation_servable.mean, 2)}</td><td className="n"><b>{pct(P[HY].rt_sla_violation_servable.mean, 2)}</b></td></tr>; })}
+      </tbody></table></div>
+      <p className="insight" style={{ fontSize: 18 }}>{t('hand.insight', { w, l, n: ks.length, b: best })}</p>
+      <p className="note">{t('hand.note')}</p>
+    </div>
+  );
+}
+
 function Evidence({ d }) {
   const { t } = useI18n();
   const [sc, setSc] = useState('pass:recorded');
@@ -315,9 +339,9 @@ function Evidence({ d }) {
   const C = d.multirun.conditions; const cond = C[sc];
   const opt = KPI_OPTS.find((o) => o[0] === kpi);
   const unit = opt[2].startsWith('kpi.') ? t(opt[2]) : opt[2];
-  const order = ['Static round-robin', 'Reactive greedy', 'Heuristic-predictive', 'BC', 'BRIDGE no-forecast', 'BRIDGE'];
+  const order = ['Static round-robin', 'Reactive greedy', 'Heuristic-predictive', 'BC', 'BRIDGE no-forecast', 'BRIDGE', HY];
   const rows = order.map((n) => ({ name: t(CTRL[n]), color: COLORS[n] || '#c9c4b8', ...cond.policies[n][kpi] }));
-  const cmp = cond.vs_reactive[kpi]?.BRIDGE;
+  const cmp = cond.vs_reactive[kpi]?.[HY];
   const mc = d.flood_mc.controllers; const ppo = d.ppo_summary;
   const em = d.study_emergency.conditions['end=61,traffic=1.0'];
   const lk = d.study_link_sensitivity.settings;
@@ -348,12 +372,13 @@ function Evidence({ d }) {
           <p className="note">{t('ev.stats', { n: cmp.n, d: opt[3](Math.abs(cmp.mean_diff)), lo: cmp.diff_lo?.toFixed(3), hi: cmp.diff_hi?.toFixed(3), w: opt[4] ? cmp.wins_a_lower : cmp.wins_b_lower, l: opt[4] ? cmp.wins_b_lower : cmp.wins_a_lower, ties: cmp.ties, p: pv(cmp.p_holm), e: cmp.effect })}</p>
         </More>}
       </div>
+      <Handover d={d} />
       <More label={t('ev.deeper')}>
       <div className="panel" style={{ marginTop: 12 }}>
         <h4>{t('ev.harder')}</h4><p className="sub">{t('ev.harder_sub')}</p>
         <div className="grid g2" style={{ marginTop: 8 }}>
-          <div><h5 className="minihead">{t('kpi.late_servable')}</h5><Dumbbell rows={ROBUST.map((k) => ({ name: t(`cond.${k}`), a: C[k].policies['Reactive greedy'].rt_sla_violation_servable.mean * 100, b: C[k].policies.BRIDGE.rt_sla_violation_servable.mean * 100 }))} unit="%" format={(v) => `${v.toFixed(2)}%`} aName={t('ctrl.simple_short')} bName="OrbitFlow" aColor="var(--reactive)" bColor="var(--beam)" /></div>
-          <div><h5 className="minihead">{t('kpi.delay')}</h5><Dumbbell rows={ROBUST.map((k) => ({ name: t(`cond.${k}`), a: C[k].policies['Reactive greedy'].mean_delay_ms.mean, b: C[k].policies.BRIDGE.mean_delay_ms.mean }))} unit="ms" format={(v) => `${v.toFixed(1)}`} aName={t('ctrl.simple_short')} bName="OrbitFlow" aColor="var(--reactive)" bColor="var(--beam)" /></div>
+          <div><h5 className="minihead">{t('kpi.late_servable')}</h5><Dumbbell rows={ROBUST.map((k) => ({ name: t(`cond.${k}`), a: C[k].policies['Reactive greedy'].rt_sla_violation_servable.mean * 100, b: C[k].policies[HY].rt_sla_violation_servable.mean * 100 }))} unit="%" format={(v) => `${v.toFixed(2)}%`} aName={t('ctrl.simple_short')} bName="OrbitFlow" aColor="var(--reactive)" bColor="var(--beam)" /></div>
+          <div><h5 className="minihead">{t('kpi.delay')}</h5><Dumbbell rows={ROBUST.map((k) => ({ name: t(`cond.${k}`), a: C[k].policies['Reactive greedy'].mean_delay_ms.mean, b: C[k].policies[HY].mean_delay_ms.mean }))} unit="ms" format={(v) => `${v.toFixed(1)}`} aName={t('ctrl.simple_short')} bName="OrbitFlow" aColor="var(--reactive)" bColor="var(--beam)" /></div>
         </div>
         <p className="insight" style={{ fontSize: 18 }}>{t('ev.harder_insight')}</p>
       </div>
@@ -365,8 +390,8 @@ function Evidence({ d }) {
           <p className="note" style={{ marginTop: 8 }}>{t('ev.cost_note', { a: pct(em['need-based + abrupt'].emergency_served_ratio.mean, 0), b: pct(em['always + abrupt (previous)'].emergency_served_ratio.mean, 0), c: pct(em['agents off'].emergency_served_ratio.mean, 1), e: pct(em['need-based + abrupt'].emergency_served_ratio.mean, 1) })}</p>
         </div>
         <div className="panel"><h4>{t('ev.parts')}</h4><p className="sub">{t('ev.parts_sub', { n: C['pass:recorded'].policies.BRIDGE.mean_delay_ms.n })}</p>
-          <div className="scroll"><table><thead><tr><th>{t('tbl.version')}</th><th className="n">{t('tbl.delay_ms')}</th><th className="n">{t('tbl.late')}</th></tr></thead><tbody>
-            {['Heuristic-predictive', 'BC', 'BRIDGE no-forecast', 'BRIDGE'].map((n) => { const p = C['pass:recorded'].policies[n]; return <tr key={n} className={n === 'BRIDGE' ? 'best' : ''}><td>{t(CTRL[n])}</td><td className="n">{p.mean_delay_ms.mean.toFixed(1)}</td><td className="n">{pct(p.rt_sla_violation.mean, 2)}</td></tr>; })}
+          <div className="scroll"><table><thead><tr><th>{t('tbl.version')}</th><th className="n">{t('tbl.delay_ms')}</th><th className="n">{t('kpi.late_servable')}</th></tr></thead><tbody>
+            {['Heuristic-predictive', 'BC', 'BRIDGE no-forecast', 'BRIDGE', HY].map((n) => { const p = C['pass:recorded'].policies[n]; return <tr key={n} className={n === HY ? 'best' : ''}><td>{t(CTRL[n])}</td><td className="n">{p.mean_delay_ms.mean.toFixed(1)}</td><td className="n">{pct(p.rt_sla_violation_servable.mean, 2)}</td></tr>; })}
           </tbody></table></div>
           <p className="note" style={{ marginTop: 8 }}>{t('ev.parts_note', { a: ppo.scratch.delay.toFixed(1), b: ppo.rg.delay.toFixed(1), x: pct(C['pass:recorded'].policies['BRIDGE no-forecast'].rt_sla_violation_servable.mean, 2), y: pct(C['pass:recorded'].policies.BRIDGE.rt_sla_violation_servable.mean, 2) })}</p>
         </div>

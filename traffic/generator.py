@@ -116,3 +116,34 @@ def make_dataset(kinds: list[str], base: Trace, n_per_kind: int, seed0: int = 10
         for j in range(n_per_kind):
             out.append(make_trace(k, base, seed0 + 1000 * i + j))
     return out
+
+
+LOS_NLOS_DB = 16.5   # dataset: NLOS path loss = FSPL + 18 dB, LOS = FSPL + 1.5 dB
+
+
+def augment_pass(t: Trace, base: Trace, seed: int, max_shift: int = 25, persist: float = 0.7) -> Trace:
+    """Training-only augmentation: a different pass timing and a fresh blockage draw.
+
+    Geometry (gain, LOS probability, elevation) is shifted by a random number of slots (edges held),
+    then line of sight is resampled per cell from the dataset's per-slot LOS rate, with temporal
+    persistence. Gain moves by the dataset's LOS/NLOS difference where visibility changes.
+    Demand is left as generated. Never applied to validation or test episodes.
+    """
+    rng = np.random.default_rng(seed + 7_000_000)
+    T = t.T
+    s = int(rng.integers(-max_shift, max_shift + 1))
+    idx = np.clip(np.arange(T) + s, 0, T - 1)
+    out = copy.deepcopy(t)
+    gain, los_old, elev = t.gain[idx], base.los[idx].astype(float), t.elev[idx]
+    p = np.convolve(base.los.mean(axis=1), np.ones(5) / 5, mode="same")[idx]
+    los = np.zeros_like(los_old)
+    los[0] = rng.random(t.N) < p[0]
+    for k in range(1, T):
+        fresh = rng.random(t.N) < p[k]
+        keep = rng.random(t.N) < persist
+        los[k] = np.where(keep, los[k - 1], fresh)
+    out.gain = gain * 10 ** ((los - los_old) * LOS_NLOS_DB / 10)
+    out.los, out.elev = los.astype(base.los.dtype), elev
+    out.meta = {**t.meta, "augment": {"shift": s, "los_share": float(los.mean())}}
+    out.source = t.source + f":aug{s:+d}"
+    return out

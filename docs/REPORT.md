@@ -70,6 +70,8 @@ All conditions, serviceable late data, Reactive → BRIDGE (best controller in b
 
 Summary: BRIDGE is lower than Reactive in 14 of 20 conditions, tied in 2, worse in 4. Mean delay is higher than Reactive's in all 20, by 1.3–14 ms. **BRIDGE is not the best controller in v3**: the hand-written predictive rule or the no-forecast BRIDGE is lowest in most conditions. (Serviceable lateness can rise when the channel improves, because more cell-slots become serviceable.)
 
+The deployed controller is now the hybrid in V3.9 (18 of 20 wins against Reactive); this table describes BRIDGE on its own.
+
 ### V3.5 Why BRIDGE no longer dominates
 
 1. **Little headroom.** Most lateness is unavoidable (no line of sight); what remains is ~1% of cell-slots.
@@ -78,7 +80,7 @@ Summary: BRIDGE is lower than Reactive in 14 of 20 conditions, tied in 2, worse 
 4. **PPO barely moved from its warm start.** With BC + forecast, PPO beat BC on validation in 2 of 5 seeds; without forecast and from scratch, 5 of 5.
 5. **One pass geometry.** Shifting the pass by 20 slots removes the advantage.
 
-Planned next (not yet done): reward on serviceable lateness, pass-shift and LOS augmentation in training, and a forecaster retrained on pass dynamics or gated off when uncertain. If they do not help, v3 stays as reported here.
+These were tried; see V3.8 (retraining, not deployed) and V3.9 (the hybrid controller, deployed).
 
 ### V3.6 Training (validation split only)
 
@@ -107,7 +109,50 @@ Latency of decision + checks: 2.03 ms mean, 2.67 ms p99, 7.4 ms max (1,000 decis
 
 Scenario suite: 10 / 10 scenarios, 35 / 35 checks. S9 now compares network KPIs only; the stricter UAE-style profile reviews 10 decisions in normal traffic against 7 for the others while executing identical actions, and that count is reported separately.
 
-Tests: 171 passing.
+Tests: 175 passing.
+
+### V3.8 Retraining attempt (not deployed)
+
+Reward on serviceable lateness (scale 10), plus pass-shift (±25 slots) and line-of-sight resampling augmentation on half the training episodes (`--augment 0.5`, `reward.rt_term=servable`); 5 seeds each with and without forecast. PPO beat BC on validation in 10 of 10 runs. On the test matrix (`results/exp/multirun_aug.json`):
+
+| Serviceable late data | Reactive | BRIDGE (deployed) | BRIDGE retrained |
+|---|---:|---:|---:|
+| normal | 0.64% | 0.54% | 0.46% |
+| bursty | 1.48% | 1.88% | 1.32% |
+| recorded pass | 1.35% | 1.20% | 1.44% |
+| channel −6 dB | 2.81% | 3.10% | 11.53% |
+| pass shift +20 | 3.84% | 3.86% | 5.38% |
+| **wins / ties / losses vs Reactive (of 20)** | | **14 / 2 / 4** | **8 / 2 / 10** |
+
+It fitted synthetic traffic better and generalised worse, so the deployed checkpoint was kept. The code paths stay in, off by default.
+
+### V3.9 Hybrid controller: BRIDGE with an out-of-distribution fallback (deployed)
+
+`bridge/hybrid.py`. Each slot an out-of-distribution (OOD) monitor z-scores three statistics the controller already observes (line-of-sight fraction, mean channel gain over LOS cells in dB, log total demand) against their per-slot mean and standard deviation on training-split episodes. The running score is an EWMA (α = 0.2) of the largest |z|. Above τ, control latches to the hand-written predictive rule for the rest of the episode.
+
+τ = 2.25 is the 99th percentile of the per-episode peak score on a second, disjoint half of the training split (`scripts/fit_hybrid.py`): a 1% false-alarm rate on in-distribution traffic. No validation or test condition was used to set it, and it was not changed after the test results were seen.
+
+Results (`results/multirun.json`, same 100 paired episodes and 5 BRIDGE seeds as V3.4, forecast gate on):
+
+| Serviceable late data | Reactive | Rule | BRIDGE | **OrbitFlow hybrid** | Handed to rule |
+|---|---:|---:|---:|---:|---:|
+| normal | 0.64% | 0.63% | 0.54% | 0.54% | 0% |
+| block | 1.43% | 1.20% | 1.22% | 1.22% | 0% |
+| event surge | 0.73% | 0.70% | 0.62% | 0.62% | 25% |
+| bursty | 1.48% | 1.87% | 1.88% | 1.87% | 5% |
+| mixed | 0.84% | 0.80% | 0.74% | 0.74% | 0% |
+| recorded pass | 1.35% | 1.07% | 1.20% | 1.07% | 100% |
+| arrivals column | 10.87% | 7.03% | 8.59% | 7.03% | 100% |
+| traffic ×1.5 | 2.16% | 1.43% | 2.35% | 1.42% | 100% |
+| channel −6 dB | 2.81% | 1.72% | 3.10% | 1.72% | 100% |
+| pass shift +20 | 3.84% | 3.28% | 3.86% | 3.28% | 100% |
+| pass shift −20 | 3.68% | 3.72% | 3.45% | 3.72% | 100% |
+
+- Against Reactive on serviceable late data the hybrid wins 18 of 20 conditions and loses 2 (bursty, pass shift −20), all Holm-significant; BRIDGE alone: 14 / 2 / 4. It is the best or within 0.02 points of the best controller in 12 of 20.
+- Recorded pass: −0.28 points against Reactive (95% CI −0.30 to −0.26), lower in 100 of 100 paired episodes.
+- Mean delay is higher than Reactive's in all 20 conditions, by 1.3–23 ms (largest on the arrivals column).
+- **What this means.** The monitor flags the recorded pass, and every stress condition built on it, from the first slot: its demand profile is 2–3 standard deviations from the synthetic training traffic (demand is the statistic that trips). So on real data the hybrid's numbers are the rule's. The learned policy is used where it is in distribution (synthetic traffic, where it is lower than the rule in four of five kinds). The contribution is a controller that detects when its learned component is outside its training range and falls back to a verified rule, rather than a learned policy that beats the rule on real data.
+- Next step: train BRIDGE on pass-like demand so that the monitor keeps it in control on the recorded pass.
 
 ---
 

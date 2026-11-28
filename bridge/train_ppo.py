@@ -21,7 +21,7 @@ from digital_twin.channel import LinkModel
 from digital_twin.environment import NTNTwin
 from traffic.dataset import load_trace
 from traffic.forecaster import Forecaster, prepare_forecast
-from traffic.generator import make_trace
+from traffic.generator import augment_pass, make_trace
 from traffic.splits import create_splits
 from utils.config import REAL_TRACE, ROOT, load_config
 
@@ -32,7 +32,8 @@ def slot_reward(rec: dict, ok: bool, jain_ema: float, cfg: dict, K: int) -> floa
     return (r["w_throughput"] * min(float(rec["served_kb"].sum()) / arr, 2.0)
             - r["w_delay"] * min(rec["delay_ms"] / 100.0, 5.0)
             - r["w_loss"] * float(rec["dropped_kb"].sum()) / arr
-            - r["w_rt_violation"] * rec["rt_violation"]
+            - r["w_rt_violation"] * (rec["rt_late_servable"] / max(rec["servable"], 1) * r.get("servable_scale", 1.0)
+                                     if r.get("rt_term") == "servable" else rec["rt_violation"])
             + r["w_fairness"] * jain_ema
             - r["w_guard_violation"] * (0.0 if ok else 1.0)
             - 0.05 * rec["switches"] / K)
@@ -187,7 +188,7 @@ def ppo(net, cfg, pool, weights, val, guard, link, use_forecast, iters, tag, log
 def val_kpis(net, cfg, traces, guard, link, use_forecast) -> dict:
     """KPIs on validation episodes: the common yardstick when variants use different rewards."""
     K, pmax, pmin = cfg["scenario"]["k_beams"], cfg["scenario"]["p_max_w"], cfg["scenario"]["p_min_w"]
-    delay, rt, tp = [], [], []
+    delay, rt, tp, srv = [], [], [], []
     with torch.no_grad():
         for tr in traces:
             ep = Episode(tr, cfg, guard, link, use_forecast)
@@ -204,7 +205,8 @@ def val_kpis(net, cfg, traces, guard, link, use_forecast) -> dict:
             delay.append(np.mean([x["delay_ms"] for x in h]))
             rt.append(np.mean([x["rt_violation"] for x in h]))
             tp.append(np.mean([x["throughput_mbps"] for x in h]))
-    return {"delay_ms": float(np.mean(delay)), "rt_miss": float(np.mean(rt)), "throughput": float(np.mean(tp))}
+            srv.append(sum(x["rt_late_servable"] for x in h) / max(sum(x["servable"] for x in h), 1))
+    return {"delay_ms": float(np.mean(delay)), "rt_miss": float(np.mean(rt)), "throughput": float(np.mean(tp)), "rt_servable": float(np.mean(srv))}
 
 
 def apply_overrides(cfg: dict, sets: list[str]) -> None:
@@ -217,7 +219,7 @@ def apply_overrides(cfg: dict, sets: list[str]) -> None:
         d[parts[-1]] = json.loads(val)
 
 
-def main(fast=False, no_forecast=False, seed=None, tag=None, sets=None, no_bc=False):
+def main(fast=False, no_forecast=False, seed=None, tag=None, sets=None, no_bc=False, augment=0.0):
     cfg = load_config()
     apply_overrides(cfg, sets)
     cfg["seed"] = seed if seed is not None else cfg["seed"]
@@ -230,14 +232,16 @@ def main(fast=False, no_forecast=False, seed=None, tag=None, sets=None, no_bc=Fa
     mf = create_splits(n_per_kind=12 if fast else 120, random_seed=load_config()["seed"])     # same split for every training seed
     fc = Forecaster.load(cfg, os.path.join(ROOT, "models", "traffic_predictor.pt"))
 
-    def build(e):
+    def build(e, aug=False):
         t = make_trace(e["kind"], base, e["seed"])
+        if aug:
+            t = augment_pass(t, base, e["seed"])
         t.forecast = prepare_forecast(fc, t, cfg)
         return t
 
     pool: dict = {}
     for e in mf.train_episodes:
-        pool.setdefault(e["kind"], []).append(build(e))
+        pool.setdefault(e["kind"], []).append(build(e, aug=(e["seed"] * 2654435761 % 1000) / 1000 < augment))
     # stratified validation sample: model selection never touches the test split
     val = [build(e) for k in mf.scenario_kinds for e in [x for x in mf.val_episodes if x["kind"] == k][:4 if fast else 12]]
     guard, link = BamGuard(cfg), LinkModel(cfg)
@@ -253,7 +257,7 @@ def main(fast=False, no_forecast=False, seed=None, tag=None, sets=None, no_bc=Fa
     bc_val, best = ppo(net, cfg, pool, w, val, guard, link, use_fc, 3 if fast else cfg["bridge"]["iterations"], "PPO" + suffix, log["ppo"])
     torch.save(net.state_dict(), os.path.join(ROOT, "models", "exp" if tag else "", f"bridge_ppo{suffix}.pt"))
     log["val_kpis"] = val_kpis(net, cfg, val, guard, link, use_fc)
-    log["config"] = {"seed": cfg["seed"], "sets": sets or [], "no_bc": no_bc, "no_forecast": no_forecast}
+    log["config"] = {"seed": cfg["seed"], "sets": sets or [], "no_bc": no_bc, "no_forecast": no_forecast, "augment": augment}
     log.update(bc_val=bc_val, best_val=best, ppo_beats_bc=best > bc_val, n_params=sum(p.numel() for p in net.parameters()))
     out = os.path.join(ROOT, "results", "exp" if tag else "")
     os.makedirs(out, exist_ok=True)
@@ -269,5 +273,6 @@ if __name__ == "__main__":
     ap.add_argument("--tag")
     ap.add_argument("--set", action="append", dest="sets")
     ap.add_argument("--no-bc", action="store_true")
+    ap.add_argument("--augment", type=float, default=0.0, help="share of training episodes with pass shift + LOS resampling")
     a = ap.parse_args()
-    main(a.fast, a.no_forecast, a.seed, a.tag, a.sets, a.no_bc)
+    main(a.fast, a.no_forecast, a.seed, a.tag, a.sets, a.no_bc, a.augment)

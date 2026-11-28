@@ -54,6 +54,10 @@ def _init(tag, gate):
               "BRIDGE no-forecast": sorted(glob.glob(os.path.join(m, f"bridge_ppo_{tag}nf_s*.pt")))}
     _W.update(cfg=cfg, pols=pols, base=load_trace(REAL_TRACE), alt=load_pass_arrivals(ROOT), fc=Forecaster.load(cfg, os.path.join(ROOT, "models", "traffic_predictor.pt")),
               seeded={g: [BridgePolicy(cfg, f, use_forecast=g != "BRIDGE no-forecast", name=g) for f in fs] for g, fs in groups.items()})
+    mon = os.path.join(ROOT, "models", "hybrid_monitor.json")
+    if os.path.exists(mon) and _W["seeded"]["BRIDGE"]:
+        from bridge.hybrid import HybridPolicy
+        _W["seeded"]["OrbitFlow hybrid"] = [HybridPolicy(cfg, None, mon, bridge=b) for b in _W["seeded"]["BRIDGE"]]
 
 
 def build_trace(spec: dict, seed: int):
@@ -100,7 +104,7 @@ def _kpis(r):
     return {k: float(r.get(k, np.nan)) for k in KPIS}
 
 
-def main(n=100, tag="final", workers=14, gate=False):
+def main(n=100, tag="final", workers=14, gate=False, out_path=None):
     tasks = [(name, spec, 50000 + i) for name, spec in SPECS.items() for i in range(n if name.startswith(("kind", "pass:")) else max(n // 2, 2))]
     results: dict = {}
     seeds_rt: dict = {}
@@ -136,7 +140,7 @@ def main(n=100, tag="final", workers=14, gate=False):
         out["conditions"][name] = cond
         p = cond["policies"]
         print(name, {x: (round(p[x]["rt_sla_violation_servable"]["mean"], 4), round(p[x]["rt_sla_violation"]["mean"], 4), round(p[x]["mean_delay_ms"]["mean"], 1)) for x in p}, flush=True)
-    with open(os.path.join(ROOT, "results", "multirun.json"), "w") as f:
+    with open(out_path or os.path.join(ROOT, "results", "multirun.json"), "w") as f:
         json.dump(out, f, indent=1, default=lambda o: o.item() if hasattr(o, "item") else (o.tolist() if hasattr(o, "tolist") else str(o)))
     print("saved multirun.json", flush=True)
 
@@ -147,5 +151,6 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="final")
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--out")
     a = ap.parse_args()
-    main(a.n, a.tag, a.workers, a.gate)
+    main(a.n, a.tag, a.workers, a.gate, a.out)

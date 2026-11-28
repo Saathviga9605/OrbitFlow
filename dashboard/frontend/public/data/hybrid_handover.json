@@ -1,0 +1,109 @@
+{
+ "meta": {
+  "episodes": 20,
+  "training_seeds": 5,
+  "tau": 2.250049169571359
+ },
+ "conditions": {
+  "kind:normal": {
+   "handover_rate": 0.0,
+   "rule_share": 0.0,
+   "median_handover_slot": null
+  },
+  "kind:block": {
+   "handover_rate": 0.0,
+   "rule_share": 0.0,
+   "median_handover_slot": null
+  },
+  "kind:event_surge": {
+   "handover_rate": 0.25,
+   "rule_share": 0.08900000000000001,
+   "median_handover_slot": 71.0
+  },
+  "kind:bursty": {
+   "handover_rate": 0.05,
+   "rule_share": 0.0215,
+   "median_handover_slot": 57.0
+  },
+  "kind:mixed": {
+   "handover_rate": 0.0,
+   "rule_share": 0.0,
+   "median_handover_slot": null
+  },
+  "pass:recorded": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "pass:arrivals": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "intensity:0.5": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "intensity:0.75": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "intensity:1.25": {
+   "handover_rate": 1.0,
+   "rule_share": 0.9899999999999999,
+   "median_handover_slot": 1.0
+  },
+  "intensity:1.5": {
+   "handover_rate": 1.0,
+   "rule_share": 0.9899999999999999,
+   "median_handover_slot": 1.0
+  },
+  "channel:-6dB": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "channel:-3dB": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "channel:+3dB": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "outage:0.1": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "outage:0.25": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "pass_shift:-20": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "pass_shift:20": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "init_backlog:5ms": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  },
+  "init_backlog:50ms": {
+   "handover_rate": 1.0,
+   "rule_share": 1.0,
+   "median_handover_slot": 0.0
+  }
+ }
+}
