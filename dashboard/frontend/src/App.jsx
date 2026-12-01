@@ -4,12 +4,13 @@ import Flow from './Flow.jsx';
 import { COLORS, DotCI, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
 import { MapView, NONE } from './Net3D.jsx';
+import Mind from './Mind.jsx';
 import Game from './Game.jsx';
 import Console from './Console.jsx';
 import { Explorer, Scoreboard, SafetyNet } from './Trust.jsx';
 import { LangProvider, LangSwitch, useI18n } from './i18n.jsx';
 
-const CHAPTERS = ['chase', 'loop', 'mission', 'trust', 'evidence', 'lab', 'game', 'knowledge', 'ops'];
+const CHAPTERS = ['chase', 'loop', 'mission', 'mind', 'trust', 'evidence', 'lab', 'game', 'knowledge', 'ops'];
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Data keys used in results files -> translation keys for their display names
@@ -653,7 +654,7 @@ function Shell({ d }) {
       <TopNav />
       <main>
         {lang !== 'en' && <p className="langnote">{t('note.data_english')}</p>}
-        <Hero d={d} /><Chase d={d} /><Loop d={d} /><Foresee d={d} /><Mission d={d} /><SafetyNet d={d} /><Evidence d={d} /><Lab d={d} /><Game d={d} /><Knowledge d={d} /><Console d={d} /><Ledger />
+        <Hero d={d} /><Chase d={d} /><Loop d={d} /><Foresee d={d} /><Mission d={d} /><Mind d={d} /><SafetyNet d={d} /><Evidence d={d} /><Lab d={d} /><Game d={d} /><Knowledge d={d} /><Console d={d} /><Ledger />
         <footer>{t('footer')}</footer>
       </main>
     </>

@@ -19,7 +19,7 @@ function useTicker(T, { speed = 140 } = {}) {
 
 /* ---------- 1. The safety-net moment ---------- */
 
-function ScoreChart({ score, ctrl, tau, slot, onSeek }) {
+export function ScoreChart({ score, ctrl, tau, slot, onSeek }) {
   const { t } = useI18n();
   const [ref, w] = useWidth();
   const H = 190; const P = { l: 34, r: 12, t: 14, b: 24 };

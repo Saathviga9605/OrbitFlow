@@ -2,7 +2,7 @@
 
 **Learned, safety-checked beam hopping for a LEO satellite, with every decision audited.**
 
-[![Tests](https://img.shields.io/badge/tests-175%20passing-2ea44f)](#testing)
+[![Tests](https://img.shields.io/badge/tests-179%20passing-2ea44f)](#testing)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU-ee4c2c)](https://pytorch.org/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
@@ -77,6 +77,7 @@ Across all 20 test conditions, OrbitFlow is lower than Reactive on serviceable l
 - **Delay:** time-critical data goes first, so mean delay is 1.3–23 ms higher than Reactive's.
 - **Forecasting:** the GRU helps at gradual ramps but is worse than repeating the last value on random bursts and on the recorded pass. BRIDGE without the forecast is still clearly worse on the recorded pass (1.96% vs 1.20%).
 - **A retraining attempt failed.** Rewarding serviceable lateness with pass-shift and line-of-sight augmentation improved synthetic traffic but made BRIDGE worse on the recorded pass and under stress (14 → 8 wins against Reactive), so it was not deployed. See [docs/REPORT.md](docs/REPORT.md).
+- **What drives BRIDGE's choices:** queued data, mostly. In the calm safety-net episode (seed 50000, slots 48–99), emptying a picked cell's queues removed it from the picks in 573 of 611 tests. Replacing that cell's forecast with its last observed demand did so in 7 of 624. These are single-cell sensitivity tests on one episode; they don't measure the forecast's effect on results.
 - **Agent cost:** the agents give up some emergency throughput in exchange for zero limit breaches.
 
 The full statistics are in [docs/REPORT.md](docs/REPORT.md).
@@ -137,6 +138,7 @@ The "Ask anything" and "Run it live" features need the API. They switch off, and
 | How it decides | The decision chain, with measured timing |
 | A flood, second by second | Scrubbable replay of what each agent knew, with an audit record per slot |
 | **Your turn** | Play the satellite against the AI, on the same physics |
+| **Inside the AI's mind** | BRIDGE's real beam-choice network (17,857 parameters) runs in the browser. Pick a cell, change one input and see its new rank; change demand or signal and rerun the hand-over monitor. Sensitivity totals are shown next to the single examples |
 | **Safety net** | Live replay of the out-of-distribution monitor: its score per slot, the threshold, and the moment control hands over from the AI to the verified rule. Shown in 3D: beams turn from teal to gold at the hand-over, with a 2D map one click away |
 | Does it work? | 18/20 scoreboard against the simple scheduler, a stress explorer (pick any of 20 conditions and compare every controller), multi-run results and ablations |
 | Try it yourself | What-if grid over 30 precomputed runs, plus new live simulations |
@@ -232,6 +234,8 @@ done
 python scripts/run_experiments.py --tag rg --gate    # multi-run matrix
 python scripts/run_studies.py --tag rg               # emergency, factorial, flux density, latency, stress, sensitivity
 python scripts/run_eval.py                           # replay and what-if grid; copies data to the UI
+python scripts/build_handover_replay.py              # safety-net replay
+python scripts/build_mind.py                         # browser model for "Inside the AI's mind" (run after the replay)
 python scripts/run_suite.py                          # ten demonstration scenarios + governance bundle (about 35 s)
 
 # 5. Rebuild the UI
@@ -259,6 +263,7 @@ python -m pytest -q tests
 | Knowledge base | Provenance, verbatim citations, unsupported and off-topic questions |
 | API | Health, error handling, repeatable simulations, grounded answers |
 | Game | JavaScript physics reproduces recorded Python runs |
+| Inside the AI's mind | Browser scores, picks, what-ifs and monitor match the Python model |
 
 ## Project layout
 
