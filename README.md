@@ -128,15 +128,16 @@ The "Ask anything" and "Run it live" features need the API. They switch off, and
 |---|---|
 | Hero | 3D satellite story in four acts: observe, forecast, decide, check (real BRIDGE beams from the flood replay) |
 | How it works | Interactive flowchart of the decision loop; select any step for its role, permissions, latency and code |
-| Three ways to choose | The same demand under three schedulers, and 100-dot comparison of late data |
+| Three ways to choose | The same demand under three schedulers; 100-dot comparison of late data, fixed rotation (36.27%) against OrbitFlow (1.07%, 34× fewer), with the greedy-scheduler figure (1.35%) stated alongside |
 | Seeing demand coming | Forecast against actual demand |
 | How it decides | The decision chain, with measured timing |
 | A flood, second by second | Scrubbable replay of what each agent knew, with an audit record per slot |
 | **Your turn** | Play the satellite against the AI, on the same physics |
-| Does it work? | Multi-run results, stress conditions and ablations |
+| **Safety net** | Live replay of the out-of-distribution monitor: its score per slot, the threshold, and the moment control hands over from the AI to the verified rule |
+| Does it work? | 18/20 scoreboard against the simple scheduler, a stress explorer (pick any of 20 conditions and compare every controller), multi-run results and ablations |
 | Try it yourself | What-if grid over 30 precomputed runs, plus new live simulations |
 | The rulebook | Ask the documents in your own words and get exact quotations |
-| **Operations console** | Ten executed scenarios (surge, congestion, agent failure, conflicts, bad data, …), agent registry, policy profiles, standards and AI-readiness maps, validation. In English, Arabic (RTL), Hindi and Tamil |
+| **Operations console** | Chart-first view of ten executed scenarios (pass rings, check pills, decision timeline, KPI bars against baselines), an interactive agent pipeline graph, policy profile tiles, a standards status bar with AI-readiness meters, and validation rings and bar charts. Full reasoning and tables sit in expandable sections. In English, Arabic (RTL), Hindi and Tamil |
 | How we know | Where each kind of number comes from |
 
 | | |

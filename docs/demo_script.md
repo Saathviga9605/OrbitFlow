@@ -4,7 +4,7 @@ Open the UI full screen. Chapter numbers are on the left rail. All numbers are v
 
 **0:00 Hero (20 s).** "One satellite, 58 areas across three regions, twelve beams, ten milliseconds to choose. In a disaster, the people who most need a link compete with everyone else. These are beams our AI actually chose, in simulation."
 
-**0:20 Chapter 1, three ways to choose (30 s).** Let it play. "A fixed rotation drowns busy areas. Most late data here comes from areas with no line of sight, which no scheduler can reach, so we count only data a beam could have delivered. A simple scheduler delivers 1.35% of that late; OrbitFlow 1.07%, lower in all 100 test runs of the recorded pass."
+**0:20 Chapter 1, three ways to choose (30 s).** Let it play. "A fixed rotation drowns busy areas. Most late data here comes from areas with no line of sight, which no scheduler can reach, so we count only data a beam could have delivered." Point at the dots. "A fixed rotation delivers 36% of it late; OrbitFlow 1.07%, 34 times fewer. Even against a smarter greedy scheduler, 1.35%, OrbitFlow is lower in all 100 test runs of the recorded pass."
 
 **0:50 Chapter 2, prediction (15 s).** "Forecasting cut error by 76% when demand ramps up. On the recorded pass, where demand rises smoothly, simply repeating the last value is more accurate, and we say so."
 
@@ -14,11 +14,11 @@ Open the UI full screen. Chapter numbers are on the left rail. All numbers are v
 - *Cap arrives:* "A hypothetical power limit reaches Policy only. It trims proposals before they transmit, and logs a quote it has verified against the source."
 - Open the stress test: "Here we deliberately inject 150 watts on a border cell. It executes at 22. Unprompted, our AI puts 150 watts or more on one beam in about 11% of decisions, sensible on a busy hotspot, which is exactly why the limit is checked every slot."
 
-**1:50 Chapter 5, evidence (35 s).** Point at the "Knowing when not to trust the AI" table. "Our learned policy runs by default, but a monitor checks every slot whether conditions still look like what it was trained on. When they don't, a verified rule takes over. The threshold comes from training data only. The real pass is flagged from its first slot, so there the rule is in control, and we show that. Result: fewer missed deadlines than the simple scheduler in 18 of 20 test conditions, and where the AI alone collapses, on a 6 dB worse channel, OrbitFlow stays at 1.7%. Average delay is a little higher, because we put time-critical data first. Without agents, the AI breaks the power limit in 23 slots of the flood; with them, zero."
+**1:50 Safety net and evidence (35 s).** Let the safety-net replay run to the hand-over, then point at the 18/20 scoreboard. "Our learned policy runs by default, but a monitor checks every slot whether conditions still look like what it was trained on. When they don't, a verified rule takes over. The threshold comes from training data only. The real pass is flagged from its first slot, so there the rule is in control, and we show that. Result: fewer missed deadlines than the simple scheduler in 18 of 20 test conditions, and where the AI alone collapses, on a 6 dB worse channel, OrbitFlow stays at 1.7%. Average delay is a little higher, because we put time-critical data first. Without agents, the AI breaks the power limit in 23 slots of the flood; with them, zero."
 
 **2:20 Chapter 6, lab (25 s).** Move fade, then the limit. "Rain hurts more than a loose limit. Regulators limit power reaching the ground, so we applied an ITU-R limit as a guide. With a 30 dBi antenna, emergency service falls from 27% to 15%. That's indicative, and it tells us the most valuable number still to measure."
 
-**2:45 Chapter 7, rulebook (15 s).** Pick the exemption question. "It searches the evidence documents, and when they don't support a claim, it says so."
+**2:45 Chapter 7, rulebook (15 s).** (If time allows, open the Console tab: each scenario card's ring shows checks passed.) Pick the exemption question. "It searches the evidence documents, and when they don't support a claim, it says so."
 
 ## Likely questions
 

@@ -568,7 +568,7 @@
    },
    "trace_samples": [],
    "human_review": [],
-   "wall_s": 2.91,
+   "wall_s": 2.69,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -1469,7 +1469,7 @@
     }
    ],
    "human_review": [],
-   "wall_s": 2.93,
+   "wall_s": 2.71,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -3116,7 +3116,7 @@
      "reason": "Operating constraint conflicts with emergency service and no exemption passage was found in the corpus."
     }
    ],
-   "wall_s": 3.06,
+   "wall_s": 2.78,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -4775,7 +4775,7 @@
        "reason": "Operating constraint conflicts with emergency service and no exemption passage was found in the corpus."
       }
      ],
-     "wall_s": 0.4,
+     "wall_s": 0.39,
      "model_param_sha": "0886fa30dbff",
      "baselines": {
       "bridge_cap": {
@@ -6221,7 +6221,7 @@
        "reason": "Emergency capacity has been below demand for 3 slots."
       }
      ],
-     "wall_s": 0.39,
+     "wall_s": 0.38,
      "model_param_sha": "0886fa30dbff",
      "baselines": {
       "bridge_cap": {
@@ -7670,7 +7670,7 @@
        "reason": "Emergency capacity has been below demand for 5 slots."
       }
      ],
-     "wall_s": 0.41,
+     "wall_s": 0.39,
      "model_param_sha": "0886fa30dbff",
      "baselines": {
       "bridge_cap": {
@@ -7878,7 +7878,7 @@
      "உருவகப்படுத்துதல் மட்டுமே: தேவை, நிகழ்வுகள் மற்றும் தோல்விகள் செயற்கையானவை; செயற்கைக்கோள் பாதையும் அலைவரிசை நிலையும் பதிவுசெய்யப்பட்ட ஒரு LEO கடப்பிலிருந்து எடுக்கப்பட்டவை."
     ]
    },
-   "wall_s": 9.28
+   "wall_s": 8.52
   },
   {
    "id": "S5_uncertain_prediction",
@@ -9601,7 +9601,7 @@
      "reason": "Operating constraint conflicts with emergency service and no exemption passage was found in the corpus."
     }
    ],
-   "wall_s": 3.01,
+   "wall_s": 2.67,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -11681,7 +11681,7 @@
      "reason": "network timeout -> reactive_greedy"
     }
    ],
-   "wall_s": 3.62,
+   "wall_s": 3.38,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -13376,7 +13376,7 @@
      "reason": "Operating constraint conflicts with emergency service and no exemption passage was found in the corpus."
     }
    ],
-   "wall_s": 3.01,
+   "wall_s": 2.86,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {
@@ -13811,7 +13811,7 @@
      "உருவகப்படுத்துதல் மட்டுமே: தேவை, நிகழ்வுகள் மற்றும் தோல்விகள் செயற்கையானவை; செயற்கைக்கோள் பாதையும் அலைவரிசை நிலையும் பதிவுசெய்யப்பட்ட ஒரு LEO கடப்பிலிருந்து எடுக்கப்பட்டவை."
     ]
    },
-   "wall_s": 3.57
+   "wall_s": 3.46
   },
   {
    "id": "S9_cross_context",
@@ -14063,7 +14063,7 @@
      "உருவகப்படுத்துதல் மட்டுமே: தேவை, நிகழ்வுகள் மற்றும் தோல்விகள் செயற்கையானவை; செயற்கைக்கோள் பாதையும் அலைவரிசை நிலையும் பதிவுசெய்யப்பட்ட ஒரு LEO கடப்பிலிருந்து எடுக்கப்பட்டவை."
     ]
    },
-   "wall_s": 5.09
+   "wall_s": 4.96
   },
   {
    "id": "S10_data_failure",
@@ -15915,7 +15915,7 @@
      "reason": "34% of telemetry invalid or stale; running in conservative mode"
     }
    ],
-   "wall_s": 3.66,
+   "wall_s": 3.54,
    "model_param_sha": "0886fa30dbff",
    "baselines": {
     "bridge_cap": {

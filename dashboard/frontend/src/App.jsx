@@ -5,9 +5,10 @@ import { COLORS, DotCI, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
 import Game from './Game.jsx';
 import Console from './Console.jsx';
+import { Explorer, Scoreboard, SafetyNet } from './Trust.jsx';
 import { LangProvider, LangSwitch, useI18n } from './i18n.jsx';
 
-const CHAPTERS = ['chase', 'loop', 'mission', 'evidence', 'lab', 'game', 'knowledge', 'ops'];
+const CHAPTERS = ['chase', 'loop', 'mission', 'trust', 'evidence', 'lab', 'game', 'knowledge', 'ops'];
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Data keys used in results files -> translation keys for their display names
@@ -60,7 +61,7 @@ function Hero({ d }) {
         <p className="lede">{t('hero.lede')}</p>
         <div className="hero-cta"><a className="cue" href="#loop">{t('hero.cta1')}</a><a className="cue ghost" href="#ops">{t('hero.cta2')}</a></div>
         <dl className="hero-stats">
-          <div><dt>{t('hero.stat1')}</dt><dd dir="ltr"><Count to={real['Reactive greedy'].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /> <span>→</span> <Count to={real[HY].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /></dd></div>
+          <div><dt>{t('hero.stat1')}</dt><dd dir="ltr"><Count to={real['Static round-robin'].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /> <span>→</span> <Count to={real[HY].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /></dd></div>
           <div><dt>{t('hero.stat2')}</dt><dd dir="ltr"><Count to={d.study_latency.critical_path_total.mean} format={(v) => `${v.toFixed(1)} ms`} /></dd></div>
           <div><dt>{t('hero.stat3')}</dt><dd dir="ltr"><Count to={d.flood_mc.controllers['BRIDGE alone'].cap_violation_slots.mean} /> <span>→</span> {d.flood_mc.controllers.OrbitFlow.cap_violation_slots.mean.toFixed(0)}</dd></div>
         </dl>
@@ -98,9 +99,10 @@ function Chase({ d }) {
       <div className="bigcompare">
         <p className="note" style={{ margin: 0 }}>{t('chase.per100')}</p>
         <div className="waffles">
-          <Waffle late={real['Reactive greedy'].rt_sla_violation_servable.mean} label={t('chase.late_simple')} color="var(--reactive)" />
+          <Waffle late={real['Static round-robin'].rt_sla_violation_servable.mean} label={t('chase.late_fixed')} color="var(--critical)" />
           <Waffle late={real[HY].rt_sla_violation_servable.mean} label={t('chase.late_of')} color="var(--beam)" />
         </div>
+        <p className="vs-simple">{t('chase.vs_simple', { x: (real['Static round-robin'].rt_sla_violation_servable.mean / real[HY].rt_sla_violation_servable.mean).toFixed(0), a: pct(real['Reactive greedy'].rt_sla_violation_servable.mean, 2), b: pct(real[HY].rt_sla_violation_servable.mean, 2) })}</p>
       </div>
       <div className="panel" style={{ marginTop: 16 }}>
         <Scrub {...clock} T={r.meta.T} label={`${t('ctl.slot')} ${String(s).padStart(2, '0')} · ${s * r.meta.slot_ms} ms`} />
@@ -309,33 +311,12 @@ const SCEN = ['pass:recorded', 'pass:arrivals', 'kind:block', 'kind:event_surge'
 const ROBUST = ['pass:recorded', 'pass:arrivals', 'intensity:0.5', 'intensity:1.25', 'intensity:1.5', 'channel:+3dB', 'channel:-3dB', 'channel:-6dB', 'outage:0.25', 'pass_shift:20', 'init_backlog:50ms'];
 const pv = (p) => (p == null ? 'n/a' : p < 0.001 ? '<0.001' : p.toFixed(3));
 
-const HAND = ['kind:normal', 'kind:block', 'kind:event_surge', 'kind:bursty', 'kind:mixed', 'pass:recorded', 'intensity:1.5', 'channel:-6dB', 'pass_shift:20'];
-function Handover({ d }) {
-  const { t } = useI18n();
-  const h = d.hybrid_handover; const C = d.multirun.conditions;
-  if (!h) return null;
-  let w = 0, l = 0, best = 0; const ks = Object.keys(C);
-  ks.forEach((k) => {
-    const P = C[k].policies; const v = P[HY].rt_sla_violation_servable.mean; const c = C[k].vs_reactive.rt_sla_violation_servable[HY];
-    if ((c.p_holm ?? 1) < 0.05) { if (v < P['Reactive greedy'].rt_sla_violation_servable.mean) w += 1; else l += 1; }
-    if (v <= Math.min(...Object.values(P).map((p) => p.rt_sla_violation_servable.mean)) + 0.0002) best += 1;
-  });
-  return (
-    <div className="panel" style={{ marginTop: 12 }}>
-      <h4>{t('hand.h')}</h4><p className="sub">{t('hand.sub', { n: h.meta.episodes * h.meta.training_seeds })}</p>
-      <div className="scroll"><table><thead><tr><th>{t('hand.cond')}</th><th className="n">{t('hand.rate')}</th><th className="n">{t('ctrl.bridge')}</th><th className="n">{t('ctrl.rule')}</th><th className="n">{t('ctrl.hybrid')}</th></tr></thead><tbody>
-        {HAND.map((k) => { const P = C[k].policies; const r = h.conditions[k]; return <tr key={k}><td>{t(`cond.${k}`)}</td><td className="n">{pct(r.handover_rate, 0)}</td><td className="n">{pct(P.BRIDGE.rt_sla_violation_servable.mean, 2)}</td><td className="n">{pct(P['Heuristic-predictive'].rt_sla_violation_servable.mean, 2)}</td><td className="n"><b>{pct(P[HY].rt_sla_violation_servable.mean, 2)}</b></td></tr>; })}
-      </tbody></table></div>
-      <p className="insight" style={{ fontSize: 18 }}>{t('hand.insight', { w, l, n: ks.length, b: best })}</p>
-      <p className="note">{t('hand.note')}</p>
-    </div>
-  );
-}
 
 function Evidence({ d }) {
   const { t } = useI18n();
   const [sc, setSc] = useState('pass:recorded');
   const [kpi, setKpi] = useState('rt_sla_violation_servable');
+  const [xcond, setXcond] = useState('channel:-6dB');
   const C = d.multirun.conditions; const cond = C[sc];
   const opt = KPI_OPTS.find((o) => o[0] === kpi);
   const unit = opt[2].startsWith('kpi.') ? t(opt[2]) : opt[2];
@@ -372,7 +353,8 @@ function Evidence({ d }) {
           <p className="note">{t('ev.stats', { n: cmp.n, d: opt[3](Math.abs(cmp.mean_diff)), lo: cmp.diff_lo?.toFixed(3), hi: cmp.diff_hi?.toFixed(3), w: opt[4] ? cmp.wins_a_lower : cmp.wins_b_lower, l: opt[4] ? cmp.wins_b_lower : cmp.wins_a_lower, ties: cmp.ties, p: pv(cmp.p_holm), e: cmp.effect })}</p>
         </More>}
       </div>
-      <Handover d={d} />
+      <Scoreboard d={d} picked={xcond} onPick={(k) => { setXcond(k); document.getElementById('xp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} />
+      <div id="xp"><Explorer d={d} cond={xcond} setCond={setXcond} /></div>
       <More label={t('ev.deeper')}>
       <div className="panel" style={{ marginTop: 12 }}>
         <h4>{t('ev.harder')}</h4><p className="sub">{t('ev.harder_sub')}</p>
@@ -663,7 +645,7 @@ function Shell({ d }) {
       <TopNav />
       <main>
         {lang !== 'en' && <p className="langnote">{t('note.data_english')}</p>}
-        <Hero d={d} /><Chase d={d} /><Loop d={d} /><Foresee d={d} /><Mission d={d} /><Evidence d={d} /><Lab d={d} /><Game d={d} /><Knowledge d={d} /><Console d={d} /><Ledger />
+        <Hero d={d} /><Chase d={d} /><Loop d={d} /><Foresee d={d} /><Mission d={d} /><SafetyNet d={d} /><Evidence d={d} /><Lab d={d} /><Game d={d} /><Knowledge d={d} /><Console d={d} /><Ledger />
         <footer>{t('footer')}</footer>
       </main>
     </>

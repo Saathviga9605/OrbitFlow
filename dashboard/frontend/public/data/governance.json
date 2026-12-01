@@ -1876,6 +1876,11 @@
    "about": "Test BAM guardrail constraint satisfaction and repair logic."
   },
   {
+   "file": "tests/test_hybrid.py",
+   "tests": 4,
+   "about": "Hybrid controller: OOD monitor behaviour and action validity."
+  },
+  {
    "file": "tests/test_i18n.py",
    "tests": 9,
    "about": "Multilingual input and output: locale completeness, language detection, digit handling, explanations."

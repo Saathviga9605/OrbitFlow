@@ -146,7 +146,7 @@ export function HexMap({ cells, lit, power, load, loadMax, emergency = [], borde
             <g key={i} onClick={onSelect ? () => onSelect(i) : undefined} style={{ cursor: onSelect ? 'pointer' : 'default' }}>
               <title>{`Cell ${i}: backlog ${Math.round(load[i] || 0)} kb${isLit ? `, lit at ${power?.[i]?.toFixed(1)} W` : ', dark'}${em ? ', emergency' : ''}${bd ? ', border cell' : ''}`}</title>
               <polygon points={hexPath(g.x, g.y, r)} fill={fill} stroke={bd ? 'var(--warning)' : 'var(--bg)'} strokeWidth={bd ? (capActive ? 3 : 1.5) : 2} strokeDasharray={bd && !capActive ? '5 4' : undefined} />
-              {isLit && <polygon points={hexPath(g.x, g.y, r * 0.8)} fill="rgba(95,227,192,.2)" stroke="var(--beam)" strokeWidth="3.5" style={{ filter: 'drop-shadow(0 0 5px rgba(95,227,192,.75))' }} />}
+              {isLit && <polygon points={hexPath(g.x, g.y, r * 0.8)} fill="var(--beam-fill, rgba(95,227,192,.2))" stroke="var(--beam)" strokeWidth="3.5" style={{ filter: 'drop-shadow(0 0 5px var(--beam-glow, rgba(95,227,192,.75)))', transition: 'stroke .5s, fill .5s' }} />}
               {selected === i && <polygon points={hexPath(g.x, g.y, r * 0.99)} fill="none" stroke="var(--ink)" strokeWidth="2" />}
               {em && <text x={g.x} y={g.y - r * 0.42} textAnchor="middle" fill="var(--critical)" fontSize={r * 0.42} fontWeight="700" style={{ pointerEvents: 'none' }}>▲</text>}
               <text x={g.x} y={g.y + (isLit ? r * 0.02 : r * 0.14)} textAnchor="middle" fill="var(--ink-2)" fontSize={r * 0.34} fontFamily="var(--mono)" style={{ pointerEvents: 'none' }}>{i}</text>

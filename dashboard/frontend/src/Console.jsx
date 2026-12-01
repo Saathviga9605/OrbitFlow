@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApi } from './fx.jsx';
 import { useI18n } from './i18n.jsx';
+import { AgentGraph, CheckPills, HBars, KpiBars, Maturity, Ring, StatusBar } from './ConsoleViz.jsx';
 
 // Operations console. Everything shown comes from results/scenario_suite.json and results/governance.json
 // (written by scripts/run_suite.py) or from a live API run. Nothing here is typed in by hand.
@@ -76,7 +77,7 @@ function ScenarioBody({ r, T, tr, lang }) {
   return <KpiTable r={r} T={T} />;
 }
 
-function Scenarios({ suite, T, tr, lang, scen }) {
+function Scenarios({ suite, T, tr, lang, scen, t }) {
   const up = useApi();
   const [sel, setSel] = useState(0);
   const [live, setLive] = useState({});
@@ -94,37 +95,56 @@ function Scenarios({ suite, T, tr, lang, scen }) {
     setBusy(false);
   };
   const passed = r.checks.filter((c) => c.passed).length;
+  const special = r.profiles || r.matrix || r.multilingual;
   return (
     <>
-      <div className="chips" role="tablist" style={{ marginTop: 20 }}>{suite.scenarios.map((s, i) => <button key={s.id} className={`chip ${i === sel ? 'on' : ''}`} onClick={() => setSel(i)}>{s.passed ? '✓' : '✗'} {scen(s.id, s.title)}</button>)}</div>
-      <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="panel">
-          <h4>{scen(r.id, r.title)} <Tag ok={r.passed}>{passed}/{r.checks.length} {T('observed')}</Tag> {r._live ? <Tag kind="good">{T('live')}</Tag> : <span className="note">{T('precomputed')}</span>}</h4>
-          <p className="sub" dir="ltr" lang="en">{r.description}</p>
-          <p className="note"><b>{T('simulated')}:</b> <span dir="ltr" lang="en">{(r.simulated || []).join('; ')}</span></p>
-          <p className="note"><b>{T('expected')}:</b> <span dir="ltr" lang="en">{r.expected}</span></p>
-          <h4 style={{ marginTop: 12 }}>{T('checks')}</h4>
-          <ul className="checks">{r.checks.map((c) => <li key={c.metric}><Tag ok={c.passed}>{c.passed ? T('observed') : T('not_observed')}</Tag> <code dir="ltr">{c.metric} {c.op} {String(c.expected_from ? `${c.expected_from} (${c.expected})` : c.expected)}</code> → <b className="mono">{String(c.actual)}</b></li>)}</ul>
-          <div className="livehead" style={{ marginTop: 12 }}>
-            <button className="cue" style={{ margin: 0 }} disabled={!up || busy} onClick={run}>{busy ? T('running') : T('run_live')}</button>
-            <span className="note" dir="ltr">{T('reproduce')}: <code>{r.reproducibility.command}</code> · seed {r.seed}</span>
+      <div className="scgrid" role="tablist" style={{ marginTop: 20 }}>{suite.scenarios.map((s, i) => {
+        const ok = s.checks.filter((c) => c.passed).length;
+        return (
+          <button key={s.id} role="tab" aria-selected={i === sel} className={`sccard ${i === sel ? 'on' : ''} ${s.passed ? 'pass' : 'fail'}`} onClick={() => setSel(i)}>
+            <Ring value={ok} total={s.checks.length} size={40} stroke={4} color={s.passed ? 'var(--good)' : 'var(--critical)'} />
+            <span className="sc-id mono">{s.id.split('_')[0]}</span>
+            <span className="sc-title">{scen(s.id, s.title)}</span>
+          </button>
+        );
+      })}</div>
+      <div className="panel" style={{ marginTop: 14 }}>
+        <div className="sc-head">
+          <Ring value={passed} total={r.checks.length} size={64} stroke={6} color={r.passed ? 'var(--good)' : 'var(--critical)'} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 className="sc-h">{scen(r.id, r.title)}</h3>
+            <p className="note" style={{ margin: 0 }}>{passed}/{r.checks.length} {T('observed')} · {r._live ? <Tag kind="good">{T('live')}</Tag> : T('precomputed')} · seed {r.seed}</p>
           </div>
-          {up === false && <p className="note">{T('api_off')}</p>}
-          {err && <p className="note" style={{ color: 'var(--critical)' }}>{err}</p>}
+          <button className="cue" style={{ margin: 0 }} disabled={!up || busy} onClick={run}>{busy ? T('running') : T('run_live')}</button>
         </div>
-        <div className="panel">
-          <h4>{T('explanation')}</h4>
-          <ul className="explain">{(r.explanation[lang] || r.explanation.en).map((s) => <li key={s}>{s}</li>)}</ul>
-          <p className="note"><b>{T('limitations')}:</b> <span dir="ltr" lang="en">{r.limitations}</span></p>
-        </div>
-      </div>
-      {r.series && <div className="panel" style={{ marginTop: 12 }}><h4>{T('decision_strip')}</h4>
-        <DecisionStrip series={r.series} T={T} />
-        <p className="note"><span style={{ color: 'var(--line-strong)' }}>■</span> {tr('APPROVED')} <span style={{ color: 'var(--bridge)' }}>■</span> {tr('REPAIRED')} <span style={{ color: 'var(--critical)' }}>■</span> {tr('FALLBACK')} · <span style={{ color: 'var(--warning)' }}>▔</span> {T('conflicts')} · <span style={{ color: 'var(--beam)' }}>▁</span> {T('human_reviews')}</p></div>}
-      <div className="panel" style={{ marginTop: 12 }}><h4>{T('metrics')}</h4><ScenarioBody r={r} T={T} tr={tr} lang={lang} />
+        {up === false && <p className="note">{T('api_off')}</p>}
+        {err && <p className="note" style={{ color: 'var(--critical)' }}>{err}</p>}
+        <CheckPills checks={r.checks} t={t} />
+        {r.series && <div style={{ marginTop: 18 }}><h4>{T('decision_strip')}</h4>
+          <DecisionStrip series={r.series} T={T} />
+          <p className="note"><span style={{ color: 'var(--line-strong)' }}>■</span> {tr('APPROVED')} <span style={{ color: 'var(--bridge)' }}>■</span> {tr('REPAIRED')} <span style={{ color: 'var(--critical)' }}>■</span> {tr('FALLBACK')} · <span style={{ color: 'var(--warning)' }}>▔</span> {T('conflicts')} · <span style={{ color: 'var(--beam)' }}>▁</span> {T('human_reviews')}</p></div>}
+        <h4 style={{ marginTop: 18 }}>{T('metrics')}</h4>
+        {special ? <ScenarioBody r={r} T={T} tr={tr} lang={lang} /> : <KpiBars r={r} t={t} />}
         {r.forecast && <p className="note">Forecast MAE {num(r.forecast.gated_mae_mbps, 3)} Mbps (raw {num(r.forecast.raw_mae_mbps, 3)}, repeat-last {num(r.forecast.persistence_mae_mbps, 3)}); gate fallback on {pct(r.forecast.gated_share)} of cell-slots. {r.forecast.note}.</p>}
+        <details className="more"><summary>{t('con.reasoning')}</summary>
+          <div className="grid g2" style={{ marginTop: 8 }}>
+            <div>
+              <p className="sub" dir="ltr" lang="en">{r.description}</p>
+              <p className="note"><b>{T('simulated')}:</b> <span dir="ltr" lang="en">{(r.simulated || []).join('; ')}</span></p>
+              <p className="note"><b>{T('expected')}:</b> <span dir="ltr" lang="en">{r.expected}</span></p>
+              <ul className="checks">{r.checks.map((c) => <li key={c.metric}><Tag ok={c.passed}>{c.passed ? T('observed') : T('not_observed')}</Tag> <code dir="ltr">{c.metric} {c.op} {String(c.expected_from ? `${c.expected_from} (${c.expected})` : c.expected)}</code> → <b className="mono">{String(c.actual)}</b></li>)}</ul>
+              <p className="note" dir="ltr">{T('reproduce')}: <code>{r.reproducibility.command}</code></p>
+            </div>
+            <div>
+              <h4>{T('explanation')}</h4>
+              <ul className="explain">{(r.explanation[lang] || r.explanation.en).map((x) => <li key={x}>{x}</li>)}</ul>
+              <p className="note"><b>{T('limitations')}:</b> <span dir="ltr" lang="en">{r.limitations}</span></p>
+            </div>
+          </div>
+          {!special && <KpiTable r={r} T={T} />}
+          <TraceView samples={r.trace_samples} T={T} tr={tr} />
+        </details>
       </div>
-      <TraceView samples={r.trace_samples} T={T} tr={tr} />
       <Interpret T={T} lang={lang} up={up} />
     </>
   );
@@ -161,24 +181,40 @@ function Interpret({ T, lang, up }) {
   );
 }
 
-function Agents({ gov, T }) {
+function Agents({ gov, T, t }) {
   const h = gov.health_snapshot?.agent_health || {};
+  const [sel, setSel] = useState('network');
+  const a = gov.registry.find((x) => x.id === sel) || gov.registry[0];
   return (
-    <div className="grid g3" style={{ marginTop: 20 }}>{gov.registry.map((a) => (
-      <div key={a.id} className={`agent ${a.kind === 'agent' ? 'active' : ''}`} dir="ltr" lang="en">
-        <h5>{a.name} <span className="tag">{a.kind}</span> {a.required && <span className="tag">required</span>} {!a.enabled && <span className="tag critical">disabled</span>}</h5>
-        <div className="role">{a.technique}</div>
-        <p><b>{T('allowed')}:</b> {a.allowed_actions.join('; ')}</p>
-        <p><b>{T('prohibited')}:</b> {a.prohibited_actions.join('; ')}</p>
-        <p><b>{T('failure_modes')}:</b> {a.failure_modes.join('; ')}</p>
-        <p><b>{T('fallback')}:</b> <code>{a.fallback ?? '—'}</code></p>
-        {h[a.id] && <p className="ev">{T('health')}: {h[a.id].calls} calls · {h[a.id].failures} failures · {h[a.id].fallbacks} fallbacks {Object.keys(h[a.id].by_kind).length ? JSON.stringify(h[a.id].by_kind) : ''}</p>}
-      </div>))}
-    </div>
+    <>
+      <div className="panel" style={{ marginTop: 20 }}>
+        <h4>{t('con.graph_h')}</h4><p className="sub">{t('con.graph_sub')}</p>
+        <AgentGraph reg={gov.registry} health={h} sel={sel} onSel={setSel} t={t} />
+        <p className="note"><span style={{ color: 'var(--beam)' }}>○</span> {t('con.k_agent')} · <span style={{ color: 'var(--bridge)' }}>○</span> {t('con.k_comp')} · <span style={{ color: 'var(--critical)' }}>◌</span> {t('con.k_fail')}</p>
+      </div>
+      <div className="grid g2" style={{ marginTop: 12 }}>
+        <div className={`agent ${a.kind === 'agent' ? 'active' : ''}`} dir="ltr" lang="en" style={{ minHeight: 0 }}>
+          <h5>{a.name} <span className="tag">{a.kind}</span> {a.required && <span className="tag">required</span>} {!a.enabled && <span className="tag critical">disabled</span>}</h5>
+          <div className="role">{a.technique}</div>
+          <div className="perm"><b className="ok">✓</b><div>{a.allowed_actions.map((x) => <span key={x} className="chipmini ok">{x}</span>)}</div></div>
+          <div className="perm"><b className="no">✗</b><div>{a.prohibited_actions.map((x) => <span key={x} className="chipmini no">{x}</span>)}</div></div>
+          <p><b>{T('fallback')}:</b> <code>{a.fallback ?? '—'}</code> {a.timeout_ms ? <span className="tag">{a.timeout_ms} ms</span> : null}</p>
+          <details className="more"><summary>{T('failure_modes')}</summary><ul className="note">{a.failure_modes.map((x) => <li key={x}>{x}</li>)}</ul></details>
+        </div>
+        <div className="panel">
+          <h4>{T('health')}</h4>
+          {h[a.id] ? <div className="stats" style={{ marginTop: 10 }}>
+            <div className="stat"><b>{h[a.id].calls}</b><span>{t('con.calls')}</span></div>
+            <div className="stat"><b style={{ color: h[a.id].failures ? 'var(--critical)' : undefined }}>{h[a.id].failures}</b><span>{t('con.failures')}</span></div>
+            <div className="stat"><b style={{ color: h[a.id].fallbacks ? 'var(--warning)' : undefined }}>{h[a.id].fallbacks}</b><span>{t('con.fallbacks')}</span></div>
+          </div> : <p className="note">{t('con.no_health')}</p>}
+        </div>
+      </div>
+    </>
   );
 }
 
-function Policies({ gov, T, tr }) {
+function Policies({ gov, T, tr, t }) {
   const up = useApi();
   const [i, setI] = useState(0);
   const [cap, setCap] = useState(null);
@@ -199,21 +235,28 @@ function Policies({ gov, T, tr }) {
         <div className="panel" dir="ltr" lang="en">
           <h4>{p.title} <span className="tag warning">{p.status}</span> <span className="tag">v{p.version}</span></h4>
           <p className="sub">{T('illustrative')} · {p.effective_date} · <code>{p.file}</code> · fingerprint <code>{p.fingerprint}</code></p>
-          <p className="note"><b>{T('provenance')}:</b> {p.provenance_note}</p>
+          <div className="stats" style={{ marginTop: 10 }}>
+            <div className="stat"><b>{bc.enabled ? `${bc.cap_w} W` : '—'}</b><span>{T('cap')}</span></div>
+            <div className="stat"><b>{p.human_oversight.sustained_shortfall_slots}</b><span>{t('con.p_review')}</span></div>
+            <div className="stat"><b>{p.resilience.fail_closed_cap_w} W</b><span>{t('con.p_failclosed')}</span></div>
+          </div>
+          <details className="more"><summary>{T('provenance')}</summary><p className="note"><b>{T('provenance')}:</b> {p.provenance_note}</p>
           <table className="ops"><tbody>
             <tr><td>{T('cap')}</td><td className="mono">{bc.enabled ? `${bc.cap_w} W on cells ${bc.cells.join(', ')} from slot ${bc.onset_slot}` : 'off'}</td></tr>
             <tr><td>{T('exemption')}</td><td>{tr(p.operating_constraints.emergency_exemption)}</td></tr>
             <tr><td>human review after shortfall</td><td className="mono">{p.human_oversight.sustained_shortfall_slots} slots</td></tr>
             <tr><td>fail-closed cap</td><td className="mono">{p.resilience.fail_closed_cap_w} W</td></tr>
             <tr><td>conservative mode above</td><td className="mono">{pct(p.resilience.max_bad_telemetry_share)} bad telemetry</td></tr>
-          </tbody></table>
+          </tbody></table></details>
           {v.conflicts.map((c) => <p key={c.id} className="note"><Tag kind="warning">{T('detected_conflicts')}</Tag> {c.between.join(' × ')} on cells {c.cells.join(', ')}: {c.resolution}</p>)}
           {v.warnings.map((w) => <p key={w} className="note"><Tag kind="warning">{T('warnings')}</Tag> {w}</p>)}
         </div>
         <div className="panel">
-          <h4>{T('rules')}</h4>
+          <div className="sc-head" style={{ marginBottom: 6 }}><Ring value={v.rules.filter((x) => x.evidence_status === 'FOUND').length} total={v.rules.length} size={54} stroke={5} color="var(--good)" /><div><h4>{T('rules')}</h4><p className="note" style={{ margin: 0 }}>{t('con.rules_found')}</p></div></div>
+          <div className="pills">{v.rules.map((x) => <span key={x.id} className={`pill ${x.evidence_status === 'FOUND' ? 'ok' : x.evidence_status === 'NONE_FOUND' ? 'bad' : ''}`} title={x.title}><b className="mono">{x.id}</b> <span dir="ltr">{x.enforcement}</span></span>)}</div>
+          <details className="more"><summary>{t('con.quotes')}</summary>
           <ul className="checks" dir="ltr" lang="en">{v.rules.map((r) => <li key={r.id}><b className="mono">{r.id}</b> {r.title} <span className="tag">{r.enforcement}</span> <span className="tag">{r.source_type}</span> <Tag kind={r.evidence_status === 'FOUND' ? 'good' : r.evidence_status === 'NONE_FOUND' ? 'critical' : ''}>{r.evidence_status}</Tag>
-            {r.quote && <div className="quote">“{r.quote.quote}” <span className="note">— {r.quote.title}, p.{r.quote.page}</span></div>}</li>)}</ul>
+            {r.quote && <div className="quote">“{r.quote.quote}” <span className="note">— {r.quote.title}, p.{r.quote.page}</span></div>}</li>)}</ul></details>
           <div className="livehead" style={{ marginTop: 12, flexWrap: 'wrap' }}>
             <label className="note">{T('cap')} <input className="seed" type="number" min="2" max="100" placeholder={bc.cap_w} value={cap ?? ''} onChange={(e) => setCap(e.target.value || null)} /></label>
             <label className="note">{T('exemption')} <select className="filter-select" style={{ width: 'auto' }} value={ex} onChange={(e) => setEx(e.target.value)}><option value="">({tr(p.operating_constraints.emergency_exemption)})</option>{['never', 'human_approval', 'automatic'].map((m) => <option key={m} value={m}>{tr(m)}</option>)}</select></label>
@@ -228,23 +271,27 @@ function Policies({ gov, T, tr }) {
   );
 }
 
-function Standards({ gov, T }) {
+function Standards({ gov, T, t }) {
   const s = gov.standards; const r = gov.readiness;
   return (
     <div dir="ltr" lang="en">
-      <p className="note" style={{ marginTop: 20 }}>OrbitFlow claims no certification, compliance or conformance. Status meanings: implemented in simulation · partial · conceptual · proposed · not implemented · not applicable.</p>
+      <div className="grid g2" style={{ marginTop: 20 }}>
+        <div className="panel"><h4>{t('con.s_h', { n: s.entries.length })}</h4><p className="sub">{t('con.s_sub')}</p><StatusBar entries={s.entries} /></div>
+        <div className="panel"><h4>{r.framework.title}</h4><p className="sub">{T('maturity_scale')}: 1 → 5</p><Maturity factors={r.factors} /></div>
+      </div>
+      <details className="more"><summary>{t('con.s_table')}</summary>
       <div className="tablewrap"><table className="ops">
         <thead><tr><th>{T('standard')}</th><th>{T('alignment')}</th><th>OrbitFlow</th><th>{T('gap')}</th><th>{T('next_step')}</th></tr></thead>
         <tbody>{s.entries.map((e) => <tr key={e.id}><td><b>{e.standard}</b><div className="note">{e.organization} · {e.version}{e.version_verified ? '' : ' (edition unverified)'}{e.in_knowledge_base ? ' · in corpus' : ''}</div><div className="note">{e.title}</div></td>
           <td><span className={`tag ${STATUS_TAG[e.status]}`}>{e.status.replaceAll('_', ' ')}</span></td><td className="note">{e.requirement}<br />{e.implementation_evidence.map((p) => <code key={p} style={{ display: 'block' }}>{p}</code>)}</td><td className="note">{e.not_implemented}</td><td className="note">{e.next_step}</td></tr>)}</tbody>
-      </table></div>
-      <h3 style={{ marginTop: 32 }}>{r.framework.title}</h3>
+      </table></div></details>
+      <details className="more"><summary>{t('con.m_table')}</summary>
       <p className="note">{T('maturity_scale')}: {Object.entries(r.maturity_scale).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>
       <div className="tablewrap"><table className="ops">
         <thead><tr><th>{T('factor')}</th><th>{T('maturity')}</th><th>{T('evidence')}</th><th>{T('gap')}</th></tr></thead>
         <tbody>{r.factors.map((f) => <tr key={f.factor}><td><b>{f.factor}</b>{f.framework_statement && <div className="quote">“{f.framework_statement.quote}” <span className="note">p.{f.framework_statement.page}</span></div>}</td>
           <td className="mono">{f.maturity}/5<div className="note">{r.maturity_scale[f.maturity]}</div></td><td className="note">{f.justification}<br />{f.evidence.map((p) => <code key={p} style={{ display: 'block' }}>{p}</code>)}</td><td className="note">{f.gap}</td></tr>)}</tbody>
-      </table></div>
+      </table></div></details>
       <details className="more"><summary>Requirements alignment: profile rules × enforcement × evidence × standards</summary>
         <div className="tablewrap"><table className="ops"><thead><tr><th>profile</th><th>rule</th><th>enforcement</th><th>evidence</th><th>standards</th></tr></thead>
           <tbody>{gov.requirements_alignment.map((a) => <tr key={a.profile + a.rule}><td className="mono">{a.profile}</td><td>{a.title}</td><td>{a.enforcement} · {a.enforced_by}</td><td>{a.evidence_status}</td><td>{a.standards.join(', ') || '—'}</td></tr>)}</tbody></table></div>
@@ -253,30 +300,38 @@ function Standards({ gov, T }) {
   );
 }
 
-function Validation({ suite, gov, T, scen }) {
+function Validation({ suite, gov, T, scen, t }) {
   const sm = suite.summary; const tests = gov.tests.reduce((a, b) => a + b.tests, 0);
   return (
     <>
-      <div className="stats" style={{ marginTop: 20 }}>
-        <div className="stat"><b>{sm.passed}/{sm.scenarios}</b><span>scenarios with every expected behaviour observed</span></div>
-        <div className="stat"><b>{sm.checks_passed}/{sm.checks}</b><span>pre-written checks observed</span></div>
-        <div className="stat"><b>{tests}</b><span>test functions in {gov.tests.length} files (python -m pytest -q tests)</span></div>
-        <div className="stat"><b>{gov.knowledge.documents}</b><span>documents in the knowledge-base manifest, {gov.knowledge.evidence_eligible} evidence-eligible</span></div>
+      <div className="valrings" style={{ marginTop: 20 }}>
+        <div className="panel vr"><Ring value={sm.passed} total={sm.scenarios} size={92} stroke={8} /><span>{t('con.v_scen')}</span></div>
+        <div className="panel vr"><Ring value={sm.checks_passed} total={sm.checks} size={92} stroke={8} /><span>{t('con.v_checks')}</span></div>
+        <div className="panel vr"><b className="mono">{tests}</b><span>{t('con.v_tests', { n: gov.tests.length })}</span></div>
+        <div className="panel vr"><Ring value={gov.knowledge.evidence_eligible} total={gov.knowledge.documents} size={92} stroke={8} color="var(--bridge)" /><span>{t('con.v_docs')}</span></div>
       </div>
-      <div className="grid g2" style={{ marginTop: 16 }}>
-        <div className="panel"><h4>{T('tab_scenarios')}</h4><div className="tablewrap"><table className="ops"><tbody>{suite.scenarios.map((s) => <tr key={s.id}><td>{scen(s.id, s.title)}</td><td><Tag ok={s.passed}>{s.checks.filter((c) => c.passed).length}/{s.checks.length}</Tag></td><td className="mono note">{s.wall_s}s</td></tr>)}</tbody></table></div>
-          <p className="note">Baselines in each scenario: Reactive greedy + guard and BRIDGE + guard with agents off, on the identical trace. Checksums: <code>{JSON.stringify(suite.checksums)}</code></p></div>
-        <div className="panel" dir="ltr" lang="en"><h4>{T('test_suite')}</h4><div className="tablewrap"><table className="ops"><tbody>{gov.tests.map((t) => <tr key={t.file}><td className="mono">{t.file}</td><td className="mono">{t.tests}</td><td className="note">{t.about}</td></tr>)}</tbody></table></div>
-          <p className="note">Counts are read from the test sources; they show coverage, not a test run.</p></div>
+      <div className="grid g2" style={{ marginTop: 12 }}>
+        <div className="panel"><h4>{T('test_suite')}</h4><p className="sub">{t('con.v_tests_sub')}</p>
+          <HBars rows={[...gov.tests].sort((a, b) => b.tests - a.tests).map((x) => ({ k: x.file.replace(/^tests\//, '').replace(/\.py$/, ''), v: x.tests, title: x.about }))} /></div>
+        <div className="panel"><h4>{T('tab_scenarios')}</h4><p className="sub">{t('con.v_time')}</p>
+          <HBars color="var(--bridge)" rows={suite.scenarios.map((x) => ({ k: x.id.split('_')[0], v: +Number(x.wall_s).toFixed(1), title: scen(x.id, x.title) }))} /></div>
       </div>
-      <div className="panel" style={{ marginTop: 12 }} dir="ltr" lang="en"><h4>Knowledge catalogue</h4><div className="tablewrap"><table className="ops"><tbody>{gov.knowledge.catalog.items.map((k) => <tr key={k.path}><td className="mono">{k.path}</td><td>{k.title}</td><td><span className="tag">{k.provenance}</span></td><td className="note">{k.consumed_by.join('; ')}</td></tr>)}</tbody></table></div>
-        <ul className="note">{gov.knowledge.catalog.limitations.map((l) => <li key={l}>{l}</li>)}</ul></div>
+      <details className="more"><summary>{t('con.v_details')}</summary>
+        <div className="grid g2" style={{ marginTop: 8 }}>
+          <div className="panel"><div className="tablewrap"><table className="ops"><tbody>{suite.scenarios.map((s) => <tr key={s.id}><td>{scen(s.id, s.title)}</td><td><Tag ok={s.passed}>{s.checks.filter((c) => c.passed).length}/{s.checks.length}</Tag></td><td className="mono note">{s.wall_s}s</td></tr>)}</tbody></table></div>
+            <p className="note">Baselines in each scenario: Reactive greedy + guard and BRIDGE + guard with agents off, on the identical trace. Checksums: <code>{JSON.stringify(suite.checksums)}</code></p></div>
+          <div className="panel" dir="ltr" lang="en"><div className="tablewrap"><table className="ops"><tbody>{gov.tests.map((x) => <tr key={x.file}><td className="mono">{x.file}</td><td className="mono">{x.tests}</td><td className="note">{x.about}</td></tr>)}</tbody></table></div>
+            <p className="note">Counts are read from the test sources; they show coverage, not a test run.</p></div>
+        </div>
+        <div className="panel" style={{ marginTop: 12 }} dir="ltr" lang="en"><h4>Knowledge catalogue</h4><div className="tablewrap"><table className="ops"><tbody>{gov.knowledge.catalog.items.map((k) => <tr key={k.path}><td className="mono">{k.path}</td><td>{k.title}</td><td><span className="tag">{k.provenance}</span></td><td className="note">{k.consumed_by.join('; ')}</td></tr>)}</tbody></table></div>
+          <ul className="note">{gov.knowledge.catalog.limitations.map((l) => <li key={l}>{l}</li>)}</ul></div>
+      </details>
     </>
   );
 }
 
 export default function Console({ d }) {
-  const { lang, loc, ui: T, term: tr, scen } = useI18n();     // the page-wide language (selector in the top nav)
+  const { lang, loc, ui: T, term: tr, scen, t } = useI18n();     // the page-wide language (selector in the top nav)
   const [tab, setTab] = useState('scenarios');
   return (
     <section className="ch console" id="ops"><div className="wrap">
@@ -287,11 +342,11 @@ export default function Console({ d }) {
       <p className="lede">{T('lede')}</p>
       <p className="note">{loc._meta.review !== 'source language' ? `${loc._meta.language}: ${loc._meta.review}. ` : ''}{T('content_note')}</p>
       <div className="chips tabs" role="tablist" style={{ marginTop: 24 }}>{TABS.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={`chip ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{T(`tab_${k}`)}</button>)}</div>
-      {tab === 'scenarios' && <Scenarios suite={d.scenario_suite} T={T} tr={tr} lang={lang} scen={scen} />}
-      {tab === 'agents' && <Agents gov={d.governance} T={T} />}
-      {tab === 'policies' && <Policies gov={d.governance} T={T} tr={tr} />}
-      {tab === 'standards' && <Standards gov={d.governance} T={T} />}
-      {tab === 'validation' && <Validation suite={d.scenario_suite} gov={d.governance} T={T} scen={scen} />}
+      {tab === 'scenarios' && <Scenarios suite={d.scenario_suite} T={T} tr={tr} lang={lang} scen={scen} t={t} />}
+      {tab === 'agents' && <Agents gov={d.governance} T={T} t={t} />}
+      {tab === 'policies' && <Policies gov={d.governance} T={T} tr={tr} t={t} />}
+      {tab === 'standards' && <Standards gov={d.governance} T={T} t={t} />}
+      {tab === 'validation' && <Validation suite={d.scenario_suite} gov={d.governance} T={T} scen={scen} t={t} />}
     </div></section>
   );
 }
