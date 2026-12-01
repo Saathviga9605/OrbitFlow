@@ -120,20 +120,24 @@ npx vite build
 npx vite preview --port 4173
 ```
 
+**Exhibition stage (Windows):** after building, double-click `Start_OrbitFlow_Stage.bat`. It replays recorded simulation data offline in full screen, restarts its local server if it crashes or stops answering, and logs to `logs/stage.log`.
+
+The 3D network in the hero, flood replay and safety net draws recorded slots. Its location and scale are illustrative. Only one 3D scene draws at a time, phones get a lighter version, and the 2D map is shown if 3D is unavailable.
+
 The "Ask anything" and "Run it live" features need the API. They switch off, and show the command to start it, when it isn't running.
 
 ## What's in the app
 
 | Chapter | What you see |
 |---|---|
-| Hero | 3D satellite story in four acts: observe, forecast, decide, check (real BRIDGE beams from the flood replay) |
+| Hero | Full-screen 3D satellite story in four acts: observe, forecast, decide, check (beams and demand from the recorded flood replay) |
 | How it works | Interactive flowchart of the decision loop; select any step for its role, permissions, latency and code |
 | Three ways to choose | The same demand under three schedulers; 100-dot comparison of late data, fixed rotation (36.27%) against OrbitFlow (1.07%, 34× fewer), with the greedy-scheduler figure (1.35%) stated alongside |
 | Seeing demand coming | Forecast against actual demand |
 | How it decides | The decision chain, with measured timing |
 | A flood, second by second | Scrubbable replay of what each agent knew, with an audit record per slot |
 | **Your turn** | Play the satellite against the AI, on the same physics |
-| **Safety net** | Live replay of the out-of-distribution monitor: its score per slot, the threshold, and the moment control hands over from the AI to the verified rule |
+| **Safety net** | Live replay of the out-of-distribution monitor: its score per slot, the threshold, and the moment control hands over from the AI to the verified rule. Shown in 3D: beams turn from teal to gold at the hand-over, with a 2D map one click away |
 | Does it work? | 18/20 scoreboard against the simple scheduler, a stress explorer (pick any of 20 conditions and compare every controller), multi-run results and ablations |
 | Try it yourself | What-if grid over 30 precomputed runs, plus new live simulations |
 | The rulebook | Ask the documents in your own words and get exact quotations |

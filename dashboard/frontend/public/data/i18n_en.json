@@ -606,6 +606,13 @@
     "con.v_docs": "knowledge-base documents eligible as evidence",
     "con.v_tests_sub": "Test functions per file, read from the sources.",
     "con.v_time": "Wall-clock seconds per scenario run.",
-    "con.v_details": "Show the full tables and checksums"
+    "con.v_details": "Show the full tables and checksums",
+    "view.aria": "Choose 3D or 2D map",
+    "view.over": "Over the {w} W limit: cells {c}",
+    "view.within": "All border beams are within the {w} W limit",
+    "view.k_over": "over the limit",
+    "view.k_3d": "taller = more queued data · brighter = more power · drag to turn, select a cell for details",
+    "flood.view_aria": "3D network at slot {s}: pillars show queued data, beams show transmit power",
+    "net.view_aria": "3D network at slot {s}: teal beams mean the AI is in control, gold beams mean the rule is"
   }
 }

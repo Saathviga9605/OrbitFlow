@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { HexMap, reducedMotion, useWidth } from './viz.jsx';
+import { MapView, NONE } from './Net3D.jsx';
 import { useI18n } from './i18n.jsx';
 
 export const HY = 'OrbitFlow hybrid';
@@ -94,10 +95,13 @@ export function SafetyNet({ d }) {
         </div>
         <div className="net-grid">
           <div className={`net-map ${rule ? 'is-rule' : ''}`}>
-            <div className={`net-badge ${rule ? 'rule' : 'ai'}`} key={rule ? 'r' : 'a'}>
-              <span className="dot" />{rule ? t('net.badge_rule') : t('net.badge_ai')}
-            </div>
-            <HexMap cells={R.cells} lit={H.lit[slot]} power={H.power[slot]} load={H.load[slot]} loadMax={900} beams compact />
+            <MapView cells={R.cells} shot="trust" label={t('net.view_aria', { s: slot })}
+              frame={{ lit: new Set(H.lit[slot]), power: H.power[slot], load: H.load[slot], emergency: NONE, border: NONE, breach: NONE, rule }}
+              map2d={<HexMap cells={R.cells} lit={H.lit[slot]} power={H.power[slot]} load={H.load[slot]} loadMax={900} beams />}>
+              <div className={`net-badge ${rule ? 'rule' : 'ai'}`} key={rule ? 'r' : 'a'} role="status">
+                <span className="dot" />{rule ? t('net.badge_rule') : t('net.badge_ai')}
+              </div>
+            </MapView>
           </div>
           <div className="net-side">
             <h4>{t('net.score_h')}</h4>

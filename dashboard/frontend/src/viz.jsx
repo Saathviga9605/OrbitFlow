@@ -111,15 +111,46 @@ const hexPath = (cx, cy, r) => Array.from({ length: 6 }, (_, i) => {
   return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
 }).join(' ');
 
-/** The 19-cell footprint, at real cell coordinates. Fill = backlog; ring + label = lit beam and watts. */
-export function HexMap({ cells, lit, power, load, loadMax, emergency = [], border = [], capActive, selected, onSelect, title, compact, beams, rainCells = [] }) {
+/**
+ * Screen layout only. In the data, areas from neighbouring regions overlap, which hides cells on a flat map.
+ * This moves whole regions apart (their internal layout is kept) and puts a cell that sits on top of its own
+ * region in the nearest free slot. The physics always uses the original coordinates.
+ */
+export function spreadCells(cells) {
+  const dist = (u, v) => Math.hypot(u.x - v.x, u.y - v.y);
+  const near = cells.map((c, i) => Math.min(...cells.filter((_, j) => j !== i).map((o) => dist(c, o)))).sort((u, v) => u - v);
+  const pitch = near[Math.floor(near.length / 2)];
+  const pts = cells.map((c) => ({ x: c.x, y: c.y, region: c.region ?? 0 }));
+  pts.forEach((p, i) => {
+    const before = pts.slice(0, i).filter((q) => q.region === p.region);
+    if (!before.some((q) => dist(p, q) < pitch * 0.97)) return;
+    const slots = before.flatMap((q) => Array.from({ length: 6 }, (_, k) => ({ x: q.x + pitch * Math.cos((k * Math.PI) / 3), y: q.y + pitch * Math.sin((k * Math.PI) / 3) })))
+      .filter((v) => before.every((q) => dist(v, q) > pitch * 0.97));
+    const best = slots.sort((u, v) => dist(u, p) - dist(v, p))[0];
+    if (best) { p.x = best.x; p.y = best.y; }
+  });
+  const ids = [...new Set(pts.map((p) => p.region))];
+  if (ids.length < 2) return pts;
+  const mean = (l) => ({ x: l.reduce((v, p) => v + p.x, 0) / l.length, y: l.reduce((v, p) => v + p.y, 0) / l.length });
+  const centre = Object.fromEntries(ids.map((id) => [id, mean(pts.filter((p) => p.region === id))]));
+  const mid = mean(Object.values(centre));
+  for (let k = 0; k <= 2; k += 0.02) {
+    const out = pts.map((p) => ({ x: p.x + (centre[p.region].x - mid.x) * k, y: p.y + (centre[p.region].y - mid.y) * k, region: p.region }));
+    if (out.every((u, i) => out.every((v, j) => j <= i || u.region === v.region || dist(u, v) >= pitch * 1.15))) return out;
+  }
+  return pts;
+}
+
+/** The footprint as a flat map, with regions spaced apart. Fill = backlog; ring + label = lit beam and watts. */
+export function HexMap({ cells: rawCells, lit, power, load, loadMax, emergency = [], border = [], capActive, selected, onSelect, title, compact, beams, rainCells = [] }) {
   const geo = useMemo(() => {
+    const cells = spreadCells(rawCells);
     const xs = cells.map((c) => c.x); const ys = cells.map((c) => c.y);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2; const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const d = Math.min(...cells.slice(1).map((c) => Math.hypot(c.x - cells[0].x, c.y - cells[0].y)));
     const k = 100 / (d / 2 * 1.155 * 1.0 * 2);        // one hex radius maps to ~50 units
     return cells.map((c) => ({ x: (c.x - cx) * k, y: -(c.y - cy) * k })).map((c) => c);
-  }, [cells]);
+  }, [rawCells]);
   const r = useMemo(() => {
     const d = Math.min(...geo.slice(1).map((c) => Math.hypot(c.x - geo[0].x, c.y - geo[0].y)));
     return (d / Math.sqrt(3)) * 0.97;
@@ -135,7 +166,7 @@ export function HexMap({ cells, lit, power, load, loadMax, emergency = [], borde
   return (
     <div>
       {title && <h4 style={{ margin: '0 0 6px', font: '600 14px var(--sans)' }}>{title}</h4>}
-      <svg viewBox={vb} style={{ width: '100%', display: 'block', maxHeight: compact ? 300 : 460 }} role="img"
+      <svg viewBox={vb} style={{ width: '100%', display: 'block', maxHeight: compact ? 380 : 520 }} role="img"
         aria-label={`Footprint: beams on cells ${lit.join(', ')}${emergency.length ? `; emergency cells ${emergency.join(', ')}` : ''}`}>
         {geo.map((g, i) => {
           const f = Math.min(1, (load[i] || 0) / loadMax);

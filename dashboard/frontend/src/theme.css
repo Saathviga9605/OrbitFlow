@@ -529,3 +529,59 @@ svg, .timeline, .heat, input[type="range"], .strip, .dials, .waffle { direction:
   .valrings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hb-row { grid-template-columns: 96px 1fr 32px; }
 }
+
+/* ===== 3D network: hero, flood replay, safety net (shares the exhibition stage's palette) ===== */
+:root { --bg: #05090e; --surface: #0b1219; --raised: #131c25; --line: #1f2a34; --line-strong: #394753; }
+.topnav { background: rgba(5,9,14,.86); }
+.net3d { position: absolute; inset: 0; overflow: hidden; }
+.net3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.net3d canvas.turnable { cursor: grab; touch-action: pan-y; }
+.net3d canvas.turnable:active { cursor: grabbing; }
+.net3d-tag { position: absolute; left: 0; top: 0; pointer-events: none; }
+.net3d-tag > span { position: relative; display: block; width: max-content; transform: translate(-50%, -100%); padding: 6px 12px; border: 1px solid var(--beam); border-radius: 6px; background: rgba(3,6,10,.86); text-align: center; white-space: nowrap; }
+.net3d-tag b { display: block; font: 500 18px/1.25 var(--mono); color: var(--beam); }
+.net3d-tag small { font-size: 12px; color: var(--ink-2); }
+.net3d-tag .over { border-color: var(--critical); }
+.net3d-tag .over b { color: var(--critical); }
+.net3d-tag > .scene-chip { border-color: #ffa24d; border-radius: 99px; padding: 5px 12px; }
+.net3d-tag > .scene-chip.act3 { border-color: var(--good); }
+
+.scene-view { position: absolute; inset: 0; z-index: 0; background: #03060a; }
+.scene-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(5,9,14,.95), transparent 26%); }
+.hero-flat { pointer-events: none; position: absolute; inset: 24px 0 120px; display: grid; align-content: center; }
+@media (min-width: 1041px) { .hero-flat { inset: 60px 4% 130px 54%; } [dir="rtl"] .hero-flat { inset: 60px 54% 130px 4%; } }
+.acts { z-index: 2; }
+@media (min-width: 1041px) {
+  .scene { position: static; }
+  .scene-view::after { background: linear-gradient(90deg, rgba(3,6,10,.96), rgba(3,6,10,.92) 42%, transparent 60%), linear-gradient(0deg, rgba(5,9,14,.95), transparent 24%); }
+  [dir="rtl"] .scene-view::after { background: linear-gradient(270deg, rgba(3,6,10,.96), rgba(3,6,10,.92) 42%, transparent 60%), linear-gradient(0deg, rgba(5,9,14,.95), transparent 24%); }
+  .acts { left: 48%; right: clamp(20px, 5vw, 72px); bottom: 36px; }
+  [dir="rtl"] .acts { right: 48%; left: clamp(20px, 5vw, 72px); }
+}
+
+.mapview { position: relative; height: clamp(460px, 68vh, 720px); border-radius: 4px; overflow: hidden; background: #03060a; }
+.mapview-top { position: absolute; z-index: 2; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.mapview-top > * { pointer-events: auto; }
+.mapview-top .chip:not(.on) { background: rgba(3,6,10,.72); }
+.mapview .net-badge, [dir="rtl"] .mapview .net-badge { position: static; background-color: rgba(3,6,10,.72); }
+.viewswitch { display: flex; margin-inline-start: auto; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+.viewswitch button { border: 0; background: rgba(3,6,10,.72); color: var(--ink-2); font: 500 13px var(--mono); padding: 7px 12px; }
+.viewswitch button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.map2d { position: absolute; inset: 64px 12px 12px; display: grid; align-content: center; background: var(--surface); }
+.mapview.flat { background: var(--surface); }
+.panel.mapstage { padding: 0; overflow: hidden; }
+.capstate { margin: 0; padding: 12px 18px; font-weight: 600; color: var(--good); border-top: 1px solid var(--line); }
+.capstate.over { color: var(--critical); }
+.mapkey { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); }
+.mapkey .k { display: inline-block; width: 10px; height: 10px; margin-inline-end: 7px; border-radius: 2px; }
+.k.em { background: #ff9a4a; } .k.bd { border: 2px solid #f3c34f; } .k.ov { background: var(--critical); }
+.net-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; }
+.net-map { padding: 0; overflow: hidden; }
+.net-map .mapview { height: 100%; min-height: 560px; }
+@media (max-width: 1040px) { .net-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .mapview, .net-map .mapview { height: 540px; min-height: 0; }
+  .mapview .net3d, .mapview .map2d { inset: 128px 0 0; }
+  .net-map .mapview { height: 490px; }
+  .net-map .mapview .net3d, .net-map .mapview .map2d { inset: 96px 0 0; }
+}

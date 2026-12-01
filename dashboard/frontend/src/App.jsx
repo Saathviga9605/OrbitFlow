@@ -3,6 +3,7 @@ import HeroScene from './Hero.jsx';
 import Flow from './Flow.jsx';
 import { COLORS, DotCI, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
+import { MapView, NONE } from './Net3D.jsx';
 import Game from './Game.jsx';
 import Console from './Console.jsx';
 import { Explorer, Scoreboard, SafetyNet } from './Trust.jsx';
@@ -207,6 +208,8 @@ function Mission({ d }) {
   const load = run.q_rt[slot].map((q, i) => q + run.q_nrt[slot][i]);
   const emergency = slot >= 28 && slot < 61 ? r.meta.emergency_cells : [];
   const capActive = slot >= 50;
+  const overCells = capActive ? r.meta.border_cells.filter((c) => run.power[slot][c] > r.meta.border_cap_w + 1e-6) : [];
+  const frame3d = { lit: new Set(run.lit[slot]), power: run.power[slot], load, emergency: new Set(emergency), border: new Set(r.meta.border_cells), breach: overCells.length ? new Set(overCells) : NONE, capActive, rule: false };
   const rec = r.audit[slot];
   const seen = (who) => r.events.filter((e) => e.slot <= slot && (who === 'supervisor' || e.audience.includes(who) || e.audience.includes('all')));
   const hidden = (who) => r.events.filter((e) => e.slot <= slot && !e.audience.includes('all') && !e.audience.includes(who)).length;
@@ -222,7 +225,7 @@ function Mission({ d }) {
   const q = (n, c) => r.runs[n].series.q_rt.map((row, i) => row[c] + r.runs[n].series.q_nrt[i][c]);
   const st = d.study_stress_test;
   return (
-    <section className="ch" id="mission" style={{ background: '#0d1115' }}><div className="wrap">
+    <section className="ch" id="mission"><div className="wrap">
       <p className="kicker">{t('flood.kicker')}</p>
       <h2>{t('flood.h2')}</h2>
       <p className="lede">{t('flood.lede')}</p>
@@ -235,6 +238,18 @@ function Mission({ d }) {
           <Timeline t={slot} setT={setT} setPlaying={setPlaying} T={T} />
         </div>
       </div>
+      <div className="panel mapstage" style={{ marginTop: 12 }}>
+        <MapView cells={r.cells} frame={frame3d} shot="flood" label={t('flood.view_aria', { s: slot })} picked={cell} onPick={setCell} tagCell={cell}
+          tag={<span className={overCells.includes(cell) ? 'over' : ''}><b>{run.lit[slot].includes(cell) ? `${run.power[slot][cell].toFixed(1)} W` : t('tbl.dark')}</b><small dir="auto">{t('tbl.cell')} {cell} · {Math.round(load[cell]).toLocaleString('en')} kb</small></span>}
+          status={capActive && <p className={`capstate ${overCells.length ? 'over' : ''}`}>{overCells.length ? t('view.over', { w: cap, c: overCells.join(', ') }) : t('view.within', { w: cap })}</p>}
+          key3d={<p className="note mapkey"><span><i className="k em" />{t('legend.emergency')}</span><span><i className="k bd" />{t('legend.border')}</span><span><i className="k ov" />{t('view.k_over')}</span><span>{t('view.k_3d')}</span></p>}
+          key2d={<p className="note mapkey"><span><span style={{ color: 'var(--critical)' }}>▲</span> {t('legend.emergency')}</span><span><span style={{ color: 'var(--warning)' }}>{t('legend.yellow')}</span> {t('legend.border')}</span><span>{t('legend.rest')}</span></p>}
+          map2d={<HexMap cells={r.cells} lit={run.lit[slot]} power={run.power[slot]} load={load} loadMax={900} emergency={emergency} border={r.meta.border_cells} capActive={capActive} selected={cell} onSelect={setCell} beams rainCells={slot >= 45 && slot < 61 ? r.meta.emergency_cells : []} />}>
+          <div className="chips">
+            {['OrbitFlow', 'BRIDGE alone', 'Reactive greedy'].map((n) => <button key={n} className={`chip ${ctrl === n ? 'on' : ''}`} onClick={() => setCtrl(n)}>{n === 'OrbitFlow' ? 'OrbitFlow' : t(CTRL[n])}</button>)}
+          </div>
+        </MapView>
+      </div>
       <div className="dials panel" style={{ marginTop: 12 }}>
         <Dial value={run.throughput[slot]} max={320} label={t('flood.dial_tp')} display={`${run.throughput[slot].toFixed(0)} Mbps`} />
         <Dial value={run.delay[slot]} max={80} label={t('flood.dial_wait')} display={`${run.delay[slot].toFixed(0)} ms`} color="var(--warning)" />
@@ -244,14 +259,7 @@ function Mission({ d }) {
       <div className="panel" style={{ marginTop: 12 }}><h4>{t('flood.demand', { n: d.flood_replay.cells.length })}</h4><p className="sub">{t('flood.demand_sub')}</p>
         <DemandStrip max={demandMax} demand={r.demand[slot]} forecast={r.forecast_h2[slot]} lit={run.lit[slot]} emergency={emergency} />
       </div>
-      <div className="grid g-mission" style={{ marginTop: 12 }}>
-        <div className="panel">
-          <div className="chips" style={{ marginBottom: 10 }}>
-            {['OrbitFlow', 'BRIDGE alone', 'Reactive greedy'].map((n) => <button key={n} className={`chip ${ctrl === n ? 'on' : ''}`} onClick={() => setCtrl(n)}>{n === 'OrbitFlow' ? 'OrbitFlow' : t(CTRL[n])}</button>)}
-          </div>
-          <HexMap cells={r.cells} lit={run.lit[slot]} power={run.power[slot]} load={load} loadMax={900} emergency={emergency} border={r.meta.border_cells} capActive={capActive} selected={cell} onSelect={setCell} beams rainCells={slot >= 45 && slot < 61 ? r.meta.emergency_cells : []} />
-          <p className="note" style={{ margin: '8px 0 0' }}><span style={{ color: 'var(--critical)' }}>▲</span> {t('legend.emergency')} · <span style={{ color: 'var(--warning)' }}>{t('legend.yellow')}</span> {t('legend.border')} · {t('legend.rest')}</p>
-        </div>
+      <div style={{ marginTop: 12 }}>
         <div>
           <FloodSummary rec={rec} slot={slot} />
           <More label={t('flood.agents_more')}><div className="grid g2" style={{ marginTop: 0, gap: 8 }}>
