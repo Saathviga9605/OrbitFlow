@@ -2,7 +2,7 @@
 
 **Learned, safety-checked beam hopping for a LEO satellite, with every decision audited.**
 
-[![Tests](https://img.shields.io/badge/tests-179%20passing-2ea44f)](#testing)
+[![Tests](https://img.shields.io/badge/tests-182%20passing-2ea44f)](#testing)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU-ee4c2c)](https://pytorch.org/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
@@ -68,7 +68,7 @@ Across all 20 test conditions, OrbitFlow is lower than Reactive on serviceable l
 | Forecast error at gradual demand surges | 76% lower than repeating the last value |
 | Decision plus safety checks | 2.03 ms mean, 2.67 ms p99, 7.4 ms max over 1,000 decisions on one CPU core |
 | Scenario suite | 10 of 10 scenarios, 35 of 35 checks |
-| Knowledge base | 69 documents, 4,105 pages, 46 of 46 checked citations verbatim |
+| Knowledge base | 74 documents, 4,307 pages, 49 of 49 checked citations verbatim, including five emergency-telecommunications sources added for the policy council |
 
 ### Trade-offs
 
@@ -78,6 +78,7 @@ Across all 20 test conditions, OrbitFlow is lower than Reactive on serviceable l
 - **Forecasting:** the GRU helps at gradual ramps but is worse than repeating the last value on random bursts and on the recorded pass. BRIDGE without the forecast is still clearly worse on the recorded pass (1.96% vs 1.20%).
 - **A retraining attempt failed.** Rewarding serviceable lateness with pass-shift and line-of-sight augmentation improved synthetic traffic but made BRIDGE worse on the recorded pass and under stress (14 → 8 wins against Reactive), so it was not deployed. See [docs/REPORT.md](docs/REPORT.md).
 - **What drives BRIDGE's choices:** queued data, mostly. In the calm safety-net episode (seed 50000, slots 48–99), emptying a picked cell's queues removed it from the picks in 573 of 611 tests. Replacing that cell's forecast with its last observed demand did so in 7 of 624. These are single-cell sensitivity tests on one episode; they don't measure the forecast's effect on results.
+- **Policy council:** answers vary between runs and take about a minute. Quotations are verified word for word; whether a quote supports its claim is judged by a second model call, which can itself be wrong. The recommendation and gaps are the model's analysis and need human review, and a gap with no matching passage is supported, not proven. The knowledge base has little on emergency priority, so answers on that topic rest on weak evidence.
 - **Agent cost:** the agents give up some emergency throughput in exchange for zero limit breaches.
 
 The full statistics are in [docs/REPORT.md](docs/REPORT.md).
@@ -131,6 +132,8 @@ The "Ask anything" and "Run it live" features need the API. They switch off, and
 
 | Chapter | What you see |
 |---|---|
+| **Policy council** | A summary card by default: each institution's position, the adviser's recommendation, the policy gaps and the check counts. The full deliberation opens on request. Three recorded runs at moments in the flood scenario, plus live questions when the API and an OpenRouter key are available. Shows what each agent was told, its position, verified quotations, rejected claims, the adviser's recommendation, gaps, global examples and the full audit trace |
+| **OrbitFlow in 30 seconds** | Three plain-language steps under the hero, for visitors with no background. The menu groups the page into five chapters, and a "fine print" switch shows or hides the notes, caveats and sources under each chart (hidden by default, remembered per browser) |
 | Hero | Full-screen 3D satellite story in four acts: observe, forecast, decide, check (beams and demand from the recorded flood replay) |
 | How it works | Interactive flowchart of the decision loop; select any step for its role, permissions, latency and code |
 | Three ways to choose | The same demand under three schedulers; 100-dot comparison of late data, fixed rotation (36.27%) against OrbitFlow (1.07%, 34× fewer), with the greedy-scheduler figure (1.35%) stated alongside |
@@ -157,7 +160,7 @@ flowchart LR
     A[Observe<br/>lagged telemetry] --> B[Predict<br/>residual GRU + gate]
     B --> C[Decide<br/>BRIDGE PPO + OOD monitor<br/>rule fallback]
     C --> D[Deliberate<br/>4 rule-based agents]
-    E[(Evidence<br/>69 documents)] -.precomputed.-> D
+    E[(Evidence<br/>74 documents)] -.precomputed.-> D
     D --> F[Guard<br/>hard limits]
     F --> G[Execute<br/>digital twin]
     G --> H[Audit<br/>JSONL per slot]
@@ -169,12 +172,26 @@ flowchart LR
 | **Forecaster** | GRU that learns corrections to repeating the last value. It predicts 3 slots ahead, and falls back when its recent error is high. A leak test proves future demand can't affect it. |
 | **BRIDGE** | Permutation-equivariant actor-critic trained with PPO. Gumbel-Top-K samples beams with an exact Plackett-Luce probability, and a Dirichlet splits power. About 38,600 parameters. |
 | **OOD monitor** | Z-scores line-of-sight fraction, mean LOS link gain and total demand against per-slot training statistics; an EWMA above the training-set 99th percentile latches control to the hand-written rule (`bridge/hybrid.py`, fitted by `scripts/fit_hybrid.py`). |
-| **Agents** | Network, Policy, Safety and Supervisor, each seeing only its own events. These are deterministic rules, chosen so time-critical decisions stay predictable. There is no LLM in the system. |
+| **Agents** | Network, Policy, Safety and Supervisor, each seeing only its own events. These are deterministic rules, chosen so time-critical decisions stay predictable. No language model takes part in beam control. |
+| **Policy council** | Language-model agents that advise humans, outside the control loop (`agents/council.py`). A telecom regulator, an emergency authority and a data-protection authority each receive only the scenario events addressed to them, search the knowledge base and give separate assessments. A policy and legal adviser then combines their verified claims into a recommendation, decision owner, conflicts, policy gaps and global examples. Each quotation is checked word for word against its cited passage, and rejected claims never reach the adviser. A second model call checks whether each verified quote actually supports its claim (supported, partial or unsupported), and each gap the adviser names is searched in the knowledge base without a model. Every step is written to `audit/council_trace.jsonl`. The model is Claude Haiku 5.5 through an OpenAI-compatible gateway (`OPENAI_BASE_URL`, `OPENAI_API_KEY`), with free OpenRouter models as backup (`agents/llm.py`) |
 | **Guard** | Enforces beam count, power budget, power floors, signalling deadlines and per-cell caps. It schedules signalling service early, protects selected emergency beams during proactive scheduling, and rejects infeasible hard constraints instead of returning an invalid action. It runs in every configuration; raw model output never reaches the twin. |
 | **Knowledge base** | Section-aware chunks with page numbers and checksums. BM25 was the best retriever tested. A quote that isn't verbatim in its source is dropped, and off-topic questions are refused. |
 | **Digital twin** | Slot-level queues with real-time priority, SINR with inter-beam interference, and KPI aggregation. |
 
 Priority when rules conflict: hard limits, then operating constraints, then safety, then optimisation.
+
+### AI techniques at a glance
+
+| Where | AI technique | What exactly |
+|---|---|---|
+| Forecast | Deep learning (supervised) | GRU recurrent network predicting per-cell demand 3 slots ahead, with an uncertainty gate (`traffic/forecaster.py`) |
+| Decide | Deep reinforcement learning | BRIDGE: permutation-equivariant actor-critic, PPO, Gumbel-Top-K beam sampling, Dirichlet power split (`bridge/`) |
+| Safety net | Out-of-distribution detection | Z-scores of live telemetry against training statistics, EWMA-smoothed, threshold from training data; statistical, not a neural network (`bridge/hybrid.py`) |
+| Agents | Multi-agent system | Network, Policy, Safety and Supervisor agents with separate information and typed conflict resolution; rule-based, no LLM, so real-time decisions stay predictable (`agents/supervisor.py`) |
+| Knowledge base | Retrieval for RAG | BM25 over 74 documents (dense embeddings evaluated), verbatim quote verification (`rag/`) |
+| Policy council | Agentic AI with LLMs | Claude Haiku 5.5 agents for three institutions plus an adviser, each with RAG, coordinated in two rounds; a second LLM call checks citations (LLM-as-judge); outside the real-time loop (`agents/council.py`) |
+| AI's mind | Explainable AI | The real BRIDGE network runs in the browser; single-input counterfactuals show what changes its choices (`dashboard/frontend/src/mind.js`) |
+| Guard | No AI, by design | Hard limits in plain, tested code that no model can bypass (`bam/validator.py`) |
 
 ### Operations layer
 
@@ -195,6 +212,7 @@ Interactive docs are at <http://localhost:8000/docs> while the server runs.
 |---|---|---|
 | `GET` | `/api/health` | Service and model status |
 | `POST` | `/api/simulate?cap_w=22&fade_db=6&seed=42&agents=true` | Run the flood scenario through the full pipeline |
+| `POST` | `/api/council?q=...&slot=52` | Policy council on the flood scenario (needs a model key in `.env`; about a minute) |
 | `POST` | `/api/ask?q=...` | Grounded answer from the knowledge base, as quotations only |
 | `GET` | `/api/results/{name}` | Any result file, such as `multirun` or `kb_report` |
 | `POST` | `/api/scenarios/{id}/run` | Run a suite scenario (S1–S10) |
@@ -236,6 +254,7 @@ python scripts/run_studies.py --tag rg               # emergency, factorial, flu
 python scripts/run_eval.py                           # replay and what-if grid; copies data to the UI
 python scripts/build_handover_replay.py              # safety-net replay
 python scripts/build_mind.py                         # browser model for "Inside the AI's mind" (run after the replay)
+python scripts/build_council.py                      # policy-council runs (needs a model key; about 3 minutes, roughly 3 US cents)
 python scripts/run_suite.py                          # ten demonstration scenarios + governance bundle (about 35 s)
 
 # 5. Rebuild the UI
@@ -263,6 +282,7 @@ python -m pytest -q tests
 | Knowledge base | Provenance, verbatim citations, unsupported and off-topic questions |
 | API | Health, error handling, repeatable simulations, grounded answers |
 | Game | JavaScript physics reproduces recorded Python runs |
+| Policy council | Information boundaries, quote verification and audit trace, using a fake model (no network) |
 | Inside the AI's mind | Browser scores, picks, what-ifs and monitor match the Python model |
 
 ## Project layout

@@ -6,14 +6,14 @@
   "licence": "MIT (repository licence, Copyright (c) 2026 Vishnu Ram OV); individual documents keep their publishers' terms"
  },
  "totals": {
-  "files": 71,
-  "ingested": 69,
+  "files": 76,
+  "ingested": 74,
   "failed": 2,
-  "evidence_eligible": 63,
-  "pages": 4105,
-  "chunks": 11790,
-  "chars": 9321338,
-  "provenance_complete": 71
+  "evidence_eligible": 68,
+  "pages": 4307,
+  "chunks": 12441,
+  "chars": 9808559,
+  "provenance_complete": 76
  },
  "documents": [
   {
@@ -1374,6 +1374,101 @@
    "evidence_eligible": true,
    "overlaps": [],
    "sha256": "08bde806e9253f17a96320556390c025a172adecf8b0d164fd920bdbb1b7d3ae"
+  },
+  {
+   "doc_id": "i271en",
+   "filename": "I271EN.pdf",
+   "title": "Tampere Convention on the Provision of Telecommunication Resources for Disaster Mitigation and Relief Operations (1998)",
+   "scope_note": "Binds only States that are party to it. This is IFRC's English reproduction; the authoritative text is in the UN Treaty Collection (Chapter XXV-4).",
+   "issuer": "Intergovernmental treaty (depositary: UN Secretary-General); text as reproduced by IFRC Disaster Law",
+   "issuer_basis": "printed in document",
+   "year": 1998,
+   "year_basis": "printed in document",
+   "doc_type": "treaty",
+   "category": "Regulatory_Supplement",
+   "role": "primary",
+   "pages": 25,
+   "chunks": 64,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "92c4b37d87d12599ab957bc0a81a4ef31bb9b91c9fd92a96cf023ae06432cd4d"
+  },
+  {
+   "doc_id": "d_hdb_emer_2020_pdf_e",
+   "filename": "D-HDB-EMER-2020-PDF-E.pdf",
+   "title": "ITU Guidelines for national emergency telecommunication plans",
+   "scope_note": "Non-binding guidance on how countries can prepare national emergency telecommunication plans.",
+   "issuer": "ITU Telecommunication Development Bureau (ITU-D)",
+   "issuer_basis": "printed in document",
+   "year": 2020,
+   "year_basis": "printed in document",
+   "doc_type": "guideline",
+   "category": "Regulatory_Supplement",
+   "role": "primary",
+   "pages": 106,
+   "chunks": 389,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "4c765c9c919dd5f092a9421f155806a1e630c1b32962f66b5f83854f7396a12c"
+  },
+  {
+   "doc_id": "r_rec_m_1637_1_201901_i_pdf_e",
+   "filename": "R-REC-M.1637-1-201901-I!!PDF-E.pdf",
+   "title": "ITU-R M.1637-1: Global cross-border circulation of radiocommunication equipment for use in emergency and disaster relief situations",
+   "scope_note": "Covers moving equipment across borders in emergencies. It does not set or waive transmit power limits.",
+   "issuer": "ITU-R",
+   "issuer_basis": "printed in document",
+   "year": 2019,
+   "year_basis": "printed in document",
+   "doc_type": "standard",
+   "category": "Regulatory_Supplement",
+   "role": "primary",
+   "pages": 5,
+   "chunks": 13,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "eaccb8a02488fec1fc47e97824a434eb581f3980f80b0d71a7e622dd7fc0d604"
+  },
+  {
+   "doc_id": "t_rec_e_106_200310_i_pdf_e",
+   "filename": "T-REC-E.106-200310-I!!PDF-E.pdf",
+   "title": "ITU-T E.106: International Emergency Preference Scheme (IEPS) for disaster relief operations",
+   "scope_note": "Preference for authorised users of public telecommunications during disasters. Written for the international telephone service, so applying it to satellite beam scheduling is an analogy.",
+   "issuer": "ITU-T",
+   "issuer_basis": "printed in document",
+   "year": 2003,
+   "year_basis": "printed in document",
+   "doc_type": "standard",
+   "category": "Regulatory_Supplement",
+   "role": "primary",
+   "pages": 16,
+   "chunks": 44,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "f1afd0e50a8429cc374e0d1cfb8252b1d0833cf82974689b4fcafd8cb49d56e0"
+  },
+  {
+   "doc_id": "t_fg_ai4ndm_2022_pdf_e",
+   "filename": "T-FG-AI4NDM-2022-PDF-E.pdf",
+   "title": "ITU/WMO/UNEP FG-AI4NDM: Standardization Roadmap on Natural Disaster Management, Trends and Gaps in Standardization",
+   "scope_note": "A focus-group technical report, not an ITU-T Recommendation.",
+   "issuer": "ITU-T Focus Group on AI for Natural Disaster Management (ITU, WMO, UNEP)",
+   "issuer_basis": "printed in document",
+   "year": 2022,
+   "year_basis": "printed in document",
+   "doc_type": "technical_report",
+   "category": "Regulatory_Supplement",
+   "role": "primary",
+   "pages": 50,
+   "chunks": 141,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "73b6a89584366c7e0d314b578fceca919ae8575c2121cbafd8f0fc8fed4a3c84"
   }
  ],
  "failed": [
@@ -1390,11 +1485,11 @@
   "note": "Gold set written by the developer after reading the corpus; n is small, treat differences of a few queries as noise.",
   "methods": {
    "bm25": {
-    "precision_at_5": 0.6484848484848484,
+    "precision_at_5": 0.6545454545454545,
     "section_recall_at_5": 0.9393939393939394,
     "doc_recall_at_5": 0.9696969696969697,
     "mrr": 0.8141414141414142,
-    "latency_ms_median": 26.4896999578923,
+    "latency_ms_median": 23.967399960383773,
     "misses": [
      "applying rules to model output before it reaches the network",
      "limit on flux density reaching the ground from satellites sharing with radio relay"
@@ -1405,8 +1500,8 @@
     "precision_at_5": 0.5393939393939394,
     "section_recall_at_5": 0.8181818181818182,
     "doc_recall_at_5": 0.8787878787878788,
-    "mrr": 0.6737373737373737,
-    "latency_ms_median": 33.64430007059127,
+    "mrr": 0.6787878787878787,
+    "latency_ms_median": 31.143700005486608,
     "misses": [
      "applying rules to model output before it reaches the network",
      "India responsible AI principles accountability",
@@ -1418,16 +1513,17 @@
     "n": 33
    },
    "hybrid": {
-    "precision_at_5": 0.6181818181818182,
-    "section_recall_at_5": 0.8484848484848485,
-    "doc_recall_at_5": 0.9090909090909091,
-    "mrr": 0.7585858585858585,
-    "latency_ms_median": 41.42620007041842,
+    "precision_at_5": 0.6121212121212122,
+    "section_recall_at_5": 0.8181818181818182,
+    "doc_recall_at_5": 0.8787878787878788,
+    "mrr": 0.7484848484848484,
+    "latency_ms_median": 38.81519997958094,
     "misses": [
      "applying rules to model output before it reaches the network",
      "India responsible AI principles accountability",
      "use of AI in Indian agriculture and healthcare priority sectors",
      "environmental footprint and energy use of AI sustainable coalition",
+     "China national plan to lead in AI by 2030",
      "limit on flux density reaching the ground from satellites sharing with radio relay"
     ],
     "n": 33
@@ -1437,7 +1533,7 @@
     "section_recall_at_5": 0.7878787878787878,
     "doc_recall_at_5": 0.8787878787878788,
     "mrr": 0.7121212121212122,
-    "latency_ms_median": 60.902200057171285,
+    "latency_ms_median": 42.786199948750436,
     "misses": [
      "experimentation platforms for validating AI before deployment",
      "how open source lowers barriers to adopting AI",
@@ -1453,8 +1549,8 @@
     "precision_at_5": 0.6727272727272728,
     "section_recall_at_5": 0.9090909090909091,
     "doc_recall_at_5": 0.9393939393939394,
-    "mrr": 0.7535353535353535,
-    "latency_ms_median": 99.61760009173304,
+    "mrr": 0.756060606060606,
+    "latency_ms_median": 66.6500999359414,
     "misses": [
      "how open source lowers barriers to adopting AI",
      "use of AI in Indian agriculture and healthcare priority sectors",
@@ -1470,7 +1566,7 @@
   "dense_kept_for_comparison": "BAAI/bge-small-en-v1.5"
  },
  "citation_verification": {
-  "checked": 46,
+  "checked": 49,
   "failed": 0,
   "method": "whitespace-normalised containment in the source chunk, at most 40 words"
  },
@@ -1523,7 +1619,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0156,
-     "cosine": 0.186
+     "cosine": 0.187
     }
    ],
    "parameter_source": "hypothetical_constraint",
@@ -1536,8 +1632,54 @@
   {
    "rule_id": "R2_emergency_priority",
    "title": "Emergency traffic keeps service",
-   "evidence_status": "NONE_FOUND",
-   "passages": [],
+   "evidence_status": "FOUND",
+   "passages": [
+    {
+     "chunk_id": "d_hdb_emer_2020_pdf_e#221",
+     "doc_id": "d_hdb_emer_2020_pdf_e",
+     "title": "ITU Guidelines for national emergency telecommunication plans",
+     "issuer": "ITU Telecommunication Development Bureau (ITU-D)",
+     "section": "Annex A",
+     "page": 64,
+     "source_path": "https://www.itu.int/dms_pub/itu-d/opb/hdb/D-HDB-EMER-2020-PDF-E.pdf",
+     "sha256": "4c765c9c919dd5f0",
+     "quote": "Response, relief and restoration Establishment of emergency connectivity \u25a1 Which emergency telecommunication partners will be contacted in the event of a disaster?",
+     "verified_verbatim": true,
+     "kind": "quotation",
+     "score": 0.0164,
+     "cosine": 0.116
+    },
+    {
+     "chunk_id": "d_hdb_emer_2020_pdf_e#366",
+     "doc_id": "d_hdb_emer_2020_pdf_e",
+     "title": "ITU Guidelines for national emergency telecommunication plans",
+     "issuer": "ITU Telecommunication Development Bureau (ITU-D)",
+     "section": "Annex G",
+     "page": 99,
+     "source_path": "https://www.itu.int/dms_pub/itu-d/opb/hdb/D-HDB-EMER-2020-PDF-E.pdf",
+     "sha256": "4c765c9c919dd5f0",
+     "quote": "Guidelines on the Use of the international emergency preference scheme (IEPS) call indicator and priority indicator in ITU-T H.248 Profiles\", including Amd.2 (2015) with support for DiffServ signaling \u2013 Recommendation",
+     "verified_verbatim": true,
+     "kind": "quotation",
+     "score": 0.0154,
+     "cosine": 0.107
+    },
+    {
+     "chunk_id": "d_hdb_emer_2020_pdf_e#223",
+     "doc_id": "d_hdb_emer_2020_pdf_e",
+     "title": "ITU Guidelines for national emergency telecommunication plans",
+     "issuer": "ITU Telecommunication Development Bureau (ITU-D)",
+     "section": "Annex A",
+     "page": 65,
+     "source_path": "https://www.itu.int/dms_pub/itu-d/opb/hdb/D-HDB-EMER-2020-PDF-E.pdf",
+     "sha256": "4c765c9c919dd5f0",
+     "quote": "Ensure coordination between telecommunication teams and the central disaster management institutions to meet needs: Consider which networks and communications technologies are most used by first responders (e.g., land mobile radio",
+     "verified_verbatim": true,
+     "kind": "quotation",
+     "score": 0.0149,
+     "cosine": 0.081
+    }
+   ],
    "parameter_source": "scenario_event",
    "query": "priority for emergency and disaster communications network connectivity",
    "must": [
@@ -1563,7 +1705,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0154,
-     "cosine": 0.092
+     "cosine": 0.093
     }
    ],
    "parameter_source": "none",
@@ -1640,7 +1782,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0156,
-     "cosine": 0.159
+     "cosine": 0.16
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#58",
@@ -1655,7 +1797,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0143,
-     "cosine": 0.083
+     "cosine": 0.084
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#15",
@@ -1670,7 +1812,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0122,
-     "cosine": 0.098
+     "cosine": 0.099
     }
    ],
    "parameter_source": "none",
@@ -1697,7 +1839,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0164,
-     "cosine": 0.232
+     "cosine": 0.233
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#62",
@@ -1769,7 +1911,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.247
+     "cosine": 0.246
     }
    ],
    "parameter_source": "sf358_indicative",
@@ -1811,7 +1953,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0159,
-     "cosine": 0.174
+     "cosine": 0.172
     },
     {
      "chunk_id": "fcc_26_26a1#344",
@@ -1826,7 +1968,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0154,
-     "cosine": 0.172
+     "cosine": 0.171
     }
    ],
    "parameter_source": "none",
@@ -1852,7 +1994,7 @@
     "verified_verbatim": true,
     "kind": "quotation",
     "score": 0.0164,
-    "cosine": 0.212
+    "cosine": 0.213
    },
    "supporting_evidence": {
     "chunk_id": "ai_ready_framework_2025#17",
@@ -1903,7 +2045,7 @@
     "verified_verbatim": true,
     "kind": "quotation",
     "score": 0.0164,
-    "cosine": 0.236
+    "cosine": 0.237
    },
    "interpretation": "OrbitFlow combines radio resource management with reinforcement learning.",
    "orbitflow_contribution": "Reproducible experiments with baselines, ablations and published negative results.",
@@ -1924,7 +2066,7 @@
     "verified_verbatim": true,
     "kind": "quotation",
     "score": 0.0164,
-    "cosine": 0.166
+    "cosine": 0.167
    },
    "supporting_evidence": {
     "chunk_id": "t_rec_y_3172_201906_i_pdf_e#74",
@@ -1975,7 +2117,7 @@
     "verified_verbatim": true,
     "kind": "quotation",
     "score": 0.0159,
-    "cosine": 0.239
+    "cosine": 0.24
    },
    "interpretation": "The Y.3172 policy node corresponds to OrbitFlow's guard between model output and execution.",
    "orbitflow_contribution": "Maps its pipeline to Y.3172 node names. This is a design mapping, not a conformance claim.",
@@ -2110,7 +2252,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.148
+     "cosine": 0.149
     },
     {
      "chunk_id": "asean_ai_governance_ethics_guide_2024#62",
@@ -2140,7 +2282,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0154,
-     "cosine": 0.118
+     "cosine": 0.119
     }
    ]
   },
@@ -2162,7 +2304,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0164,
-     "cosine": 0.159
+     "cosine": 0.16
     },
     {
      "chunk_id": "innovate_for_impact_geneva_ai_for_good_2025#1370",
@@ -2177,7 +2319,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.152
+     "cosine": 0.153
     },
     {
      "chunk_id": "asean_ai_governance_ethics_guide_2024#26",
@@ -2266,7 +2408,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0149,
-     "cosine": 0.151
+     "cosine": 0.152
     },
     {
      "chunk_id": "ai_ready_framework_2025#10",
@@ -2281,7 +2423,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0145,
-     "cosine": 0.21
+     "cosine": 0.211
     },
     {
      "chunk_id": "ai_ready_framework_2025#38",
@@ -2296,7 +2438,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0137,
-     "cosine": 0.114
+     "cosine": 0.115
     }
    ]
   },
@@ -2329,8 +2471,8 @@
      "quote": "(\u03b8 \u2013 5) \u2013115 + 0.5 (\u03b8 \u2013 5) \u2013144 \u2013137 \u2013142 \u2013140 \u2013138 \u2013105 in any 4 MHz band in any 1 MHz band * According to RR No.",
      "verified_verbatim": true,
      "kind": "quotation",
-     "score": 0.0122,
-     "cosine": 0.11
+     "score": 0.0123,
+     "cosine": 0.111
     }
    ]
   },
@@ -2367,7 +2509,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0154,
-     "cosine": 0.105
+     "cosine": 0.106
     },
     {
      "chunk_id": "fcc_26_26a1#212",

@@ -46,6 +46,22 @@ SUPPLEMENT_DOCS = {
                                               scope_note="Applies to earth-station uplinks, not satellite downlink beams. Not applied to OrbitFlow's beams."),
     "FCC-26-26A1.pdf": dict(title="FCC 26-26: Modernizing Spectrum Sharing for Satellite Broadband, Report and Order", issuer="US Federal Communications Commission", year=2026, doc_type="regulation", url="https://docs.fcc.gov/public/attachments/FCC-26-26A1.pdf",
                             scope_note="United States only. Addresses NGSO-GSO sharing; check the current rule text and effective dates before relying on it."),
+    # Emergency telecommunications (added 2026-12-06): the corpus had almost nothing on emergency priority or disaster relief.
+    "I271EN.pdf": dict(downloaded="downloaded 2026-12-06", title="Tampere Convention on the Provision of Telecommunication Resources for Disaster Mitigation and Relief Operations (1998)", issuer="Intergovernmental treaty (depositary: UN Secretary-General); text as reproduced by IFRC Disaster Law", year=1998, doc_type="treaty",
+                       url="https://disasterlaw.ifrc.org/sites/default/files/media/disaster_law/2020-08/I271EN.pdf",
+                       scope_note="Binds only States that are party to it. This is IFRC's English reproduction; the authoritative text is in the UN Treaty Collection (Chapter XXV-4)."),
+    "D-HDB-EMER-2020-PDF-E.pdf": dict(downloaded="downloaded 2026-12-06", title="ITU Guidelines for national emergency telecommunication plans", issuer="ITU Telecommunication Development Bureau (ITU-D)", year=2020, doc_type="guideline",
+                                      url="https://www.itu.int/dms_pub/itu-d/opb/hdb/D-HDB-EMER-2020-PDF-E.pdf",
+                                      scope_note="Non-binding guidance on how countries can prepare national emergency telecommunication plans."),
+    "R-REC-M.1637-1-201901-I!!PDF-E.pdf": dict(downloaded="downloaded 2026-12-06", title="ITU-R M.1637-1: Global cross-border circulation of radiocommunication equipment for use in emergency and disaster relief situations", issuer="ITU-R", year=2019, doc_type="standard",
+                                               url="https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1637-1-201901-I!!PDF-E.pdf",
+                                               scope_note="Covers moving equipment across borders in emergencies. It does not set or waive transmit power limits."),
+    "T-REC-E.106-200310-I!!PDF-E.pdf": dict(downloaded="downloaded 2026-12-06", title="ITU-T E.106: International Emergency Preference Scheme (IEPS) for disaster relief operations", issuer="ITU-T", year=2003, doc_type="standard",
+                                            url="https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-E.106-200310-I!!PDF-E&type=items",
+                                            scope_note="Preference for authorised users of public telecommunications during disasters. Written for the international telephone service, so applying it to satellite beam scheduling is an analogy."),
+    "T-FG-AI4NDM-2022-PDF-E.pdf": dict(downloaded="downloaded 2026-12-06", title="ITU/WMO/UNEP FG-AI4NDM: Standardization Roadmap on Natural Disaster Management, Trends and Gaps in Standardization", issuer="ITU-T Focus Group on AI for Natural Disaster Management (ITU, WMO, UNEP)", year=2022, doc_type="technical_report",
+                                       url="https://www.itu.int/dms_pub/itu-t/opb/fg/T-FG-AI4NDM-2022-PDF-E.pdf",
+                                       scope_note="A focus-group technical report, not an ITU-T Recommendation."),
 }
 
 
@@ -196,7 +212,7 @@ def main(limit=None):
         if name in SUPPLEMENT_DOCS:
             s = SUPPLEMENT_DOCS[name]
             e.update(title=s["title"], description=s["scope_note"], scope_note=s["scope_note"], issuer=s["issuer"], issuer_basis="printed in document", year=s["year"], year_basis="printed in document", doc_type=s["doc_type"], category="Regulatory_Supplement",
-                     source_repository=s["url"], source_commit="downloaded 2026-11-01", source_path=s["url"], licence="Publisher's terms; fetched by scripts/fetch_kb.py, not redistributed", role="primary")
+                     source_repository=s["url"], source_commit=s.get("downloaded", "downloaded 2026-11-01"), source_path=s["url"], licence="Publisher's terms; fetched by scripts/fetch_kb.py, not redistributed", role="primary")
         manifest.append(e)
         print(f"{e['extraction'][:12]:12} {e['pages']:5}p {e['chunks']:5}c {name}", flush=True)
     ids = list(sigs)

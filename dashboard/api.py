@@ -70,6 +70,21 @@ def simulate(cap_w: float = 22.0, fade_db: float = 6.0, seed: int = 42, agents: 
             "kpis": _finite({k: v for k, v in r["kpis"].items()}), "human_review": r["human_review"][:5]}
 
 
+@app.post("/api/council")
+def council(q: str, slot: int = 52):
+    """Policy council on the flood scenario at `slot`: three institutional agents, then the adviser. Takes minutes on free models."""
+    from agents.council import convene
+    from agents.llm import LLMError
+    if not 10 <= len(q.strip()) <= 500 or not 0 <= slot <= 99:
+        raise HTTPException(422, "q must be 10 to 500 characters and slot in [0, 99]")
+    s = _load()
+    _, feed = build(s["base"], {}, 42)
+    try:
+        return JSONResponse(convene(s["kb"], feed, q.strip(), slot, audit_path=os.path.join(ROOT, "audit", "council_trace.jsonl")))
+    except LLMError as e:
+        raise HTTPException(503, f"No language model available: {e}") from e
+
+
 @app.post("/api/ask")
 def ask(q: str):
     """Extractive, source-grounded answer from the real corpus. Quotations only; says so when unsupported."""

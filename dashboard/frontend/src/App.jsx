@@ -5,12 +5,15 @@ import { COLORS, DotCI, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
 import { MapView, NONE } from './Net3D.jsx';
 import Mind from './Mind.jsx';
+import Council from './Council.jsx';
 import Game from './Game.jsx';
 import Console from './Console.jsx';
 import { Explorer, Scoreboard, SafetyNet } from './Trust.jsx';
 import { LangProvider, LangSwitch, useI18n } from './i18n.jsx';
 
-const CHAPTERS = ['chase', 'loop', 'mission', 'mind', 'trust', 'evidence', 'lab', 'game', 'knowledge', 'ops'];
+// Five chapters in the menu; each covers several sections, in page order
+const GROUPS = [['chase', ['chase']], ['loop', ['loop', 'mind', 'foresee']], ['mission', ['mission', 'council']], ['trust', ['trust', 'evidence', 'knowledge']], ['lab', ['lab', 'game', 'ops', 'ledger']]];
+const CHAPTERS = GROUPS.flatMap(([, ids]) => ids);
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Data keys used in results files -> translation keys for their display names
@@ -22,7 +25,7 @@ function More({ label, children }) {
   return <details className="more"><summary>{label ?? t('more.details')}</summary><div className="more-body">{children}</div></details>;
 }
 
-function TopNav() {
+function TopNav({ fine, setFine }) {
   const { t } = useI18n();
   const [on, setOn] = useState('top');
   useEffect(() => {
@@ -33,7 +36,8 @@ function TopNav() {
   return (
     <nav className="topnav" aria-label={t('nav.sections')}>
       <a href="#top" className="brand" aria-label="OrbitFlow"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="var(--beam)" /><ellipse cx="12" cy="12" rx="10.5" ry="4.2" fill="none" stroke="currentColor" strokeWidth="1.4" transform="rotate(-24 12 12)" /></svg>OrbitFlow</a>
-      <div className="navlinks">{CHAPTERS.map((id) => <a key={id} href={`#${id}`} className={on === id ? 'on' : ''}>{t(`nav.${id}`)}</a>)}</div>
+      <div className="navlinks">{GROUPS.map(([id, ids]) => <a key={id} href={`#${id}`} className={ids.includes(on) ? 'on' : ''}>{t(`nav.g_${id}`)}</a>)}</div>
+      <button className={`finebtn ${fine ? 'on' : ''}`} aria-pressed={fine} onClick={() => setFine(!fine)} title={t('fine.title')} aria-label={t(fine ? 'fine.on' : 'fine.off')}><span aria-hidden="true">ⓘ</span><span className="finelbl"> {t(fine ? 'fine.on' : 'fine.off')}</span></button>
       <LangSwitch />
       <span className="simpill" title={t('nav.sim_title')}>{t('nav.sim')}</span>
     </nav>
@@ -645,16 +649,30 @@ python scripts/run_suite.py               # ten demonstration scenarios`}</pre>
   );
 }
 
+function Primer() {
+  const { t } = useI18n();
+  return (
+    <section className="primer" id="primer" aria-labelledby="primer-h"><div className="wrap">
+      <h2 id="primer-h">{t('start.h')}</h2>
+      <ol>
+        {[1, 2, 3].map((i) => <li key={i}><span className="primer-n">{i}</span><b>{t(`start.t${i}`)}</b><span>{t(`start.d${i}`)}</span></li>)}
+      </ol>
+    </div></section>
+  );
+}
+
 function Shell({ d }) {
   const { t, lang } = useI18n();
   useReveal();
+  const [fine, setFine] = useState(() => { try { return localStorage.getItem('of-fine') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('of-fine', fine ? '1' : '0'); } catch { /* storage unavailable */ } }, [fine]);
   return (
     <>
       <ScrollBar />
-      <TopNav />
-      <main>
+      <TopNav fine={fine} setFine={setFine} />
+      <main className={fine ? 'fine-on' : 'fine-off'}>
         {lang !== 'en' && <p className="langnote">{t('note.data_english')}</p>}
-        <Hero d={d} /><Chase d={d} /><Loop d={d} /><Foresee d={d} /><Mission d={d} /><Mind d={d} /><SafetyNet d={d} /><Evidence d={d} /><Lab d={d} /><Game d={d} /><Knowledge d={d} /><Console d={d} /><Ledger />
+        <Hero d={d} /><Primer /><Chase d={d} /><Loop d={d} /><Mind d={d} /><Foresee d={d} /><Mission d={d} /><Council d={d} /><SafetyNet d={d} /><Evidence d={d} /><Knowledge d={d} /><Lab d={d} /><Game d={d} /><Console d={d} /><Ledger />
         <footer>{t('footer')}</footer>
       </main>
     </>

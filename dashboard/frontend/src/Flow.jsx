@@ -12,7 +12,7 @@ const NODES = [
   ['forecaster', 'Forecast', 'GRU + gate', 390, 230, 'component', 'forecaster', null, 'Predicts each cell three slots ahead. Falls back to repeat-last when its recent error is high. Leak-tested.', 'traffic/forecaster.py'],
   ['network', 'Decide', 'BRIDGE · PPO', 545, 230, 'agent', 'network', 'network', 'Scores every cell, picks 4 beams and splits 100 W. Proposes only; it cannot execute.', 'bridge/policy.py'],
   ['fallback', 'Fallback planner', 'reactive greedy', 545, 385, 'component', null, null, 'Takes over when the Network agent crashes, returns malformed output or times out. No model, no forecast.', 'agents/registry.py · build_fallback'],
-  ['kb', 'Knowledge base', '69 docs · BM25', 545, 75, 'data', null, null, 'Evidence is retrieved once at start-up, so reading documents never slows a decision. Quotes must be verbatim.', 'rag/retriever.py'],
+  ['kb', 'Knowledge base', '74 docs · BM25', 545, 75, 'data', null, null, 'Evidence is retrieved once at start-up, so reading documents never slows a decision. Quotes must be verbatim.', 'rag/retriever.py'],
   ['policy', 'Policy agent', 'rules + evidence', 745, 75, 'agent', 'policy', 'policy', 'Checks the proposal against operating constraints and returns verdicts with citations. Fails closed if unavailable.', 'agents/supervisor.py · PolicyAgent'],
   ['profile', 'Policy profile', 'per country', 945, 75, 'data', null, null, 'Cap, emergency exemption, escalation and fail-safe values for one context. Changing it never touches the model.', 'policy/profiles/*.yaml'],
   ['safety', 'Safety agent', 'emergency first', 745, 385, 'agent', 'safety', 'safety', 'Requires emergency cells to be lit when their data starts to age. Watches starvation and power concentration.', 'agents/supervisor.py · SafetyAgent'],
@@ -20,11 +20,17 @@ const NODES = [
   ['guard', 'Guard', 'hard limits', 945, 230, 'component', 'guard', 'guard', 'Enforces beam count, power budget, floors, signalling deadlines and caps. Raw model output never reaches the network.', 'bam/validator.py'],
   ['audit', 'Audit + review', 'every slot', 945, 385, 'data', null, 'audit', 'Records what was proposed, what ran, conflicts and sources. Conflicts and failures go to a human review queue.', 'audit/ · results/human_review_queue.jsonl'],
   ['twin', 'Execute', 'digital twin', 1100, 230, 'data', null, null, 'Queues, interference-aware SINR and KPIs. Simulation only: nothing here touches a real satellite.', 'digital_twin/'],
+  ['ood', 'Safety-net monitor', 'z-score · EWMA', 390, 385, 'component', null, null, '', 'bridge/hybrid.py'],
+  ['council', 'Policy council', '4 LLM agents', 1100, 385, 'agent', null, null, '', 'agents/council.py · agents/llm.py'],
 ];
+// Which AI technique each step uses. Steps without an entry are plain data handling.
+const AI = { forecaster: 'dl', network: 'rl', ood: 'ood', kb: 'rag', policy: 'mas', safety: 'mas', supervisor: 'mas', council: 'llm', guard: 'none', fallback: 'none' };
+const AI_COLOR = { rl: '#b48cff', dl: '#7aa7ff', llm: '#ff9f5a', rag: '#f2d16b', mas: 'var(--beam)', ood: '#8fd3ff', none: 'var(--ink-3)' };
 const EDGES = [
   ['telemetry', 'validator'], ['validator', 'forecaster'], ['forecaster', 'network'], ['network', 'supervisor'],
   ['fallback', 'supervisor', 'dash'], ['kb', 'policy'], ['profile', 'policy'], ['profile', 'supervisor'],
   ['policy', 'supervisor'], ['safety', 'supervisor'], ['supervisor', 'guard'], ['guard', 'twin'], ['guard', 'audit'], ['supervisor', 'audit'],
+  ['validator', 'ood'], ['ood', 'network', 'dash'], ['audit', 'council', 'dash'],
 ];
 const KIND = { agent: 'var(--beam)', component: 'var(--bridge)', data: 'var(--ink-3)' };
 
@@ -33,7 +39,7 @@ export default function Flow({ d }) {
   const [box, w] = useWidth();
   const vertical = w < 640;
   const [sel, setSel] = useState('network');
-  const W = vertical ? 470 : 1180; const H = vertical ? 1180 : 520;
+  const W = vertical ? 470 : 1180; const H = vertical ? 1180 : 540;
   const nw = vertical ? 132 : 140; const nh = 56;
   const col = { 75: 400, 230: 235, 385: 70 };
   const P = Object.fromEntries(NODES.map((n) => [n[0], vertical ? { x: col[n[4]], y: n[3] } : { x: n[3], y: n[4] }]));
@@ -75,14 +81,27 @@ export default function Flow({ d }) {
               <rect width="3" height={nh} rx="1.5" fill={KIND[kind]} />
               <text x="13" y="24" className="n-label" {...fit(t(`node.${id}`), 15, 8.4)}>{t(`node.${id}`)}</text>
               <text x="13" y="42" className="n-tech" {...fit(t(`node.${id}.tech`), 11.5, 7)}>{t(`node.${id}.tech`)}</text>
+              {AI[id] && (() => {
+                const label = t(`ai.${AI[id]}.pill`); const want = label.length * 6.4 + 14; const pw = Math.min(want, nw - 16);   // never wider than its box
+                return (
+                  <g transform={`translate(${nw - 8},-11)`} className="ai-pill">
+                    <rect x={-pw} width={pw} height="20" rx="10" fill="var(--bg)" stroke={AI_COLOR[AI[id]]} />
+                    <text x={-pw / 2} y="14" textAnchor="middle" fill={AI_COLOR[AI[id]]} {...(want > pw ? { textLength: pw - 12, lengthAdjust: 'spacingAndGlyphs' } : {})}>{label}</text>
+                  </g>
+                );
+              })()}
             </g>
           );
         })}
       </svg>
+      <ul className="ai-key" aria-label={t('ai.key')}>
+        {Object.keys(AI_COLOR).map((k) => <li key={k}><i style={{ borderColor: AI_COLOR[k] }} />{t(k === 'none' ? 'ai.none_key' : `ai.${k}`)}</li>)}
+      </ul>
       <aside className="flow-detail" aria-live="polite">
         <p className="kicker" style={{ color: KIND[node[5]] }}>{t(`flow.kind.${node[5]}`)}</p>
         <h3>{t(`node.${node[0]}`)}</h3>
         <p>{t(`node.${node[0]}.role`, { k: d.flood_replay.phys.k, w: d.flood_replay.phys.pmax })}</p>
+        {AI[node[0]] && <p className="flow-ai" style={{ borderColor: AI_COLOR[AI[node[0]]] }}><b style={{ color: AI_COLOR[AI[node[0]]] }}>{t(`ai.${AI[node[0]]}`)}</b> {t(`node.${node[0]}.ai`)}</p>}
         {lat && <p className="flow-lat"><b className="mono">{lat.mean.toFixed(2)} ms</b> {t('flow.mean')} · {lat.p99.toFixed(2)} ms p99</p>}
         {reg && <dl>
           <dt>{t('flow.can')}</dt><dd lang="en">{reg.allowed_actions.join(' · ')}</dd>
