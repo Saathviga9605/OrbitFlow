@@ -18,8 +18,8 @@ EN = {
     "ctrl.nofc": "AI without forecast", "ctrl.bridge": "OrbitFlow AI", "ctrl.alone": "AI, no agents", "ctrl.orbitflow": "OrbitFlow",
     "ctrl.with_agents": "OrbitFlow, with agents", "ctrl.simple_short": "Simple",
     # hero
-    "hero.kicker": "AI for satellite internet in a disaster", "hero.h1a": "Twelve beams.", "hero.h1b": "Fifty-eight cells.", "hero.h1c": "Ten milliseconds.",
-    "hero.lede": "In a flood, one satellite can cover only 12 of 58 areas at a time. OrbitFlow's AI decides which ones, every 10 milliseconds. Safety checks and AI policy advisers keep each decision within its limits and open to review.",
+    "hero.kicker": "AI for satellite internet in a disaster", "hero.h1a": "Too few beams.", "hero.h1b": "Too many calls.", "hero.h1c": "No time to wait.",
+    "hero.lede": "When disaster cuts the ground networks, a satellite becomes the lifeline, but it can’t serve everyone at once. OrbitFlow’s AI decides where its beams go, in milliseconds, while safety checks and AI policy advisers keep every decision within its limits and open to review.",
     "hero.cta1": "See how it works", "hero.cta2": "Run a scenario",
     "hero.stat1": "Data late when a beam could reach it: simple rotation → OrbitFlow", "hero.stat2": "Time to decide and check", "hero.stat3": "Power-limit breaches in a flood",
     "hero.anim": "Animation: a satellite moves a beam to a cell whose demand is rising, then the guard checks the decision",
