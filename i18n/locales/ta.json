@@ -777,6 +777,9 @@
     "ai.rag.pill": "RAG",
     "ai.mas.pill": "பல முகவர்",
     "ai.ood.pill": "OOD",
-    "ai.none.pill": "AI இல்லை"
+    "ai.none.pill": "AI இல்லை",
+    "foot.partners": "ஹேக்கத்தான் நடத்துநர்கள்",
+    "foot.credit": "ITU மற்றும் UAE-இன் தொலைத்தொடர்பு மற்றும் டிஜிட்டல் அரசு ஒழுங்குமுறை ஆணையம் (TDRA) இணைந்து நடத்திய ITU AI for Good ஹேக்கத்தானுக்காக உருவாக்கப்பட்டது. TDRA வழங்கிய ஆதரவுக்கு நன்றி.",
+    "hero.partners": "ITU AI for Good ஹேக்கத்தான், ITU மற்றும் TDRA நடத்தியது"
   }
 }

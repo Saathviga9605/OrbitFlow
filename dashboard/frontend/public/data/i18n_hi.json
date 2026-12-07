@@ -777,6 +777,9 @@
     "ai.rag.pill": "RAG",
     "ai.mas.pill": "मल्टी-एजेंट",
     "ai.ood.pill": "OOD पहचान",
-    "ai.none.pill": "AI नहीं"
+    "ai.none.pill": "AI नहीं",
+    "foot.partners": "हैकाथॉन के आयोजक",
+    "foot.credit": "ITU AI for Good हैकाथॉन के लिए बनाया गया, जिसकी मेज़बानी ITU और UAE के दूरसंचार एवं डिजिटल सरकार नियामक प्राधिकरण (TDRA) ने मिलकर की। TDRA के सहयोग के लिए धन्यवाद।",
+    "hero.partners": "ITU AI for Good हैकाथॉन, ITU और TDRA द्वारा आयोजित"
   }
 }

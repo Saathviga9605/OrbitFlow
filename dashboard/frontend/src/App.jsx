@@ -61,6 +61,10 @@ function Hero({ d }) {
   const real = d.multirun.conditions['pass:recorded'].policies;
   return (
     <header className="hero" id="top">
+      <div className="hero-partners" role="group" aria-label={t('foot.partners')}>
+        <div className="hero-logos"><img src="brand/ai-for-good.png" alt="AI for Good" /><img src="brand/itu.png" alt="ITU" /></div>
+        <p>{t('hero.partners')}</p>
+      </div>
       <div className="hero-copy">
         <p className="kicker">{t('hero.kicker')}</p>
         <h1>{t('hero.h1a')}<br />{t('hero.h1b')}<br /><em>{t('hero.h1c')}</em></h1>
@@ -673,7 +677,10 @@ function Shell({ d }) {
       <main className={fine ? 'fine-on' : 'fine-off'}>
         {lang !== 'en' && <p className="langnote">{t('note.data_english')}</p>}
         <Hero d={d} /><Primer /><Chase d={d} /><Loop d={d} /><Mind d={d} /><Foresee d={d} /><Mission d={d} /><Council d={d} /><SafetyNet d={d} /><Evidence d={d} /><Knowledge d={d} /><Lab d={d} /><Game d={d} /><Console d={d} /><Ledger />
-        <footer>{t('footer')}</footer>
+        <footer className="sitefoot">
+          <p className="credit">{t('foot.credit')}</p>
+          <p>{t('footer')}</p>
+        </footer>
       </main>
     </>
   );
