@@ -6,14 +6,14 @@
   "licence": "MIT (repository licence, Copyright (c) 2026 Vishnu Ram OV); individual documents keep their publishers' terms"
  },
  "totals": {
-  "files": 76,
-  "ingested": 74,
+  "files": 79,
+  "ingested": 77,
   "failed": 2,
-  "evidence_eligible": 68,
-  "pages": 4307,
-  "chunks": 12441,
-  "chars": 9808559,
-  "provenance_complete": 76
+  "evidence_eligible": 71,
+  "pages": 4372,
+  "chunks": 12616,
+  "chars": 9937619,
+  "provenance_complete": 79
  },
  "documents": [
   {
@@ -1469,6 +1469,63 @@
    "evidence_eligible": true,
    "overlaps": [],
    "sha256": "73b6a89584366c7e0d314b578fceca919ae8575c2121cbafd8f0fc8fed4a3c84"
+  },
+  {
+   "doc_id": "uae_national_strategy_for_artificial_intelligence_2031",
+   "filename": "UAE-National-Strategy-for-Artificial-Intelligence-2031.pdf",
+   "title": "UAE National Strategy for Artificial Intelligence 2031",
+   "scope_note": "National strategy; sets objectives and priorities, not binding rules.",
+   "issuer": "UAE Artificial Intelligence Office",
+   "issuer_basis": "printed in document",
+   "year": 2018,
+   "year_basis": "printed in document",
+   "doc_type": "strategy",
+   "category": "UAE_National",
+   "role": "primary",
+   "pages": 25,
+   "chunks": 86,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "79e05c502d1fc1247165fc744205984675d6422a490a70201dc4c05bf9aed693"
+  },
+  {
+   "doc_id": "uaeai_methaq_en2_3",
+   "filename": "UAEAI-Methaq-EN2-3.pdf",
+   "title": "The UAE Charter for the Development and Use of Artificial Intelligence",
+   "scope_note": "A non-binding charter of twelve principles (July 2024).",
+   "issuer": "UAE Artificial Intelligence Office",
+   "issuer_basis": "printed in document",
+   "year": 2024,
+   "year_basis": "printed in document",
+   "doc_type": "charter",
+   "category": "UAE_National",
+   "role": "primary",
+   "pages": 6,
+   "chunks": 7,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "2f1de5776449748a91964cd5b061f88b36265ba0be8a5d7a91120e27a6908c1c"
+  },
+  {
+   "doc_id": "uae_federal_decree_law_3_2003_telecommunications",
+   "filename": "UAE-Federal-Decree-Law-3-2003-Telecommunications.pdf",
+   "title": "UAE Federal Decree-Law No. (3) of 2003 Regulating Telecommunications",
+   "scope_note": "English text from the UAE legislation portal; the Arabic text prevails. Check later amendments before relying on it.",
+   "issuer": "United Arab Emirates (federal legislation)",
+   "issuer_basis": "printed in document",
+   "year": 2003,
+   "year_basis": "printed in document",
+   "doc_type": "law",
+   "category": "UAE_National",
+   "role": "primary",
+   "pages": 34,
+   "chunks": 82,
+   "extraction": "ok",
+   "evidence_eligible": true,
+   "overlaps": [],
+   "sha256": "ad162193811d06fc224cc9997abd7bafc3ebcc20a53df1e45708b34172aa1bab"
   }
  ],
  "failed": [
@@ -1485,11 +1542,11 @@
   "note": "Gold set written by the developer after reading the corpus; n is small, treat differences of a few queries as noise.",
   "methods": {
    "bm25": {
-    "precision_at_5": 0.6545454545454545,
+    "precision_at_5": 0.6363636363636364,
     "section_recall_at_5": 0.9393939393939394,
     "doc_recall_at_5": 0.9696969696969697,
-    "mrr": 0.8141414141414142,
-    "latency_ms_median": 23.967399960383773,
+    "mrr": 0.798989898989899,
+    "latency_ms_median": 41.610100000070815,
     "misses": [
      "applying rules to model output before it reaches the network",
      "limit on flux density reaching the ground from satellites sharing with radio relay"
@@ -1500,8 +1557,8 @@
     "precision_at_5": 0.5393939393939394,
     "section_recall_at_5": 0.8181818181818182,
     "doc_recall_at_5": 0.8787878787878788,
-    "mrr": 0.6787878787878787,
-    "latency_ms_median": 31.143700005486608,
+    "mrr": 0.6737373737373737,
+    "latency_ms_median": 35.22100000009232,
     "misses": [
      "applying rules to model output before it reaches the network",
      "India responsible AI principles accountability",
@@ -1513,16 +1570,15 @@
     "n": 33
    },
    "hybrid": {
-    "precision_at_5": 0.6121212121212122,
-    "section_recall_at_5": 0.8181818181818182,
-    "doc_recall_at_5": 0.8787878787878788,
-    "mrr": 0.7484848484848484,
-    "latency_ms_median": 38.81519997958094,
+    "precision_at_5": 0.6181818181818183,
+    "section_recall_at_5": 0.8484848484848485,
+    "doc_recall_at_5": 0.9090909090909091,
+    "mrr": 0.7545454545454545,
+    "latency_ms_median": 43.49279999996725,
     "misses": [
      "applying rules to model output before it reaches the network",
      "India responsible AI principles accountability",
      "use of AI in Indian agriculture and healthcare priority sectors",
-     "environmental footprint and energy use of AI sustainable coalition",
      "China national plan to lead in AI by 2030",
      "limit on flux density reaching the ground from satellites sharing with radio relay"
     ],
@@ -1531,9 +1587,9 @@
    "dense": {
     "precision_at_5": 0.5696969696969696,
     "section_recall_at_5": 0.7878787878787878,
-    "doc_recall_at_5": 0.8787878787878788,
+    "doc_recall_at_5": 0.8484848484848485,
     "mrr": 0.7121212121212122,
-    "latency_ms_median": 42.786199948750436,
+    "latency_ms_median": 66.5926000001491,
     "misses": [
      "experimentation platforms for validating AI before deployment",
      "how open source lowers barriers to adopting AI",
@@ -1550,7 +1606,7 @@
     "section_recall_at_5": 0.9090909090909091,
     "doc_recall_at_5": 0.9393939393939394,
     "mrr": 0.756060606060606,
-    "latency_ms_median": 66.6500999359414,
+    "latency_ms_median": 105.84599999992861,
     "misses": [
      "how open source lowers barriers to adopting AI",
      "use of AI in Indian agriculture and healthcare priority sectors",
@@ -1566,7 +1622,7 @@
   "dense_kept_for_comparison": "BAAI/bge-small-en-v1.5"
  },
  "citation_verification": {
-  "checked": 49,
+  "checked": 50,
   "failed": 0,
   "method": "whitespace-normalised containment in the source chunk, at most 40 words"
  },
@@ -1676,7 +1732,7 @@
      "quote": "Ensure coordination between telecommunication teams and the central disaster management institutions to meet needs: Consider which networks and communications technologies are most used by first responders (e.g., land mobile radio",
      "verified_verbatim": true,
      "kind": "quotation",
-     "score": 0.0149,
+     "score": 0.0152,
      "cosine": 0.081
     }
    ],
@@ -1693,6 +1749,21 @@
    "evidence_status": "FOUND",
    "passages": [
     {
+     "chunk_id": "uaeai_methaq_en2_3#4",
+     "doc_id": "uaeai_methaq_en2_3",
+     "title": "The UAE Charter for the Development and Use of Artificial Intelligence",
+     "issuer": "UAE Artificial Intelligence Office",
+     "section": "",
+     "page": 3,
+     "source_path": "https://ai.gov.ae/wp-content/uploads/2024/07/UAEAI-Methaq-EN2-3.pdf",
+     "sha256": "2f1de5776449748a",
+     "quote": "Human Oversight: \ufffde Charter emphasizes the irreplaceable value of human judgment and human oversight over AI, aligning with ethical values and social standards to correct any errors or biases that",
+     "verified_verbatim": true,
+     "kind": "quotation",
+     "score": 0.0159,
+     "cosine": 0.098
+    },
+    {
      "chunk_id": "asean_ai_governance_ethics_guide_2024#62",
      "doc_id": "asean_ai_governance_ethics_guide_2024",
      "title": "ASEAN Guide on AI Governance and Ethics (Feb 2024).",
@@ -1704,7 +1775,7 @@
      "quote": "Having clarity on the objective of using AI is a key first step in determining the extent of human oversight.",
      "verified_verbatim": true,
      "kind": "quotation",
-     "score": 0.0154,
+     "score": 0.0152,
      "cosine": 0.093
     }
    ],
@@ -1797,7 +1868,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0143,
-     "cosine": 0.084
+     "cosine": 0.083
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#15",
@@ -1854,7 +1925,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.199
+     "cosine": 0.2
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#76",
@@ -1869,7 +1940,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0159,
-     "cosine": 0.169
+     "cosine": 0.17
     }
    ],
    "parameter_source": "none",
@@ -1968,7 +2039,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0154,
-     "cosine": 0.171
+     "cosine": 0.172
     }
    ],
    "parameter_source": "none",
@@ -2174,7 +2245,7 @@
     "verified_verbatim": true,
     "kind": "quotation",
     "score": 0.0161,
-    "cosine": 0.154
+    "cosine": 0.155
    },
    "supporting_evidence": {
     "chunk_id": "t_rec_y_3172_201906_i_pdf_e#62",
@@ -2215,7 +2286,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0164,
-     "cosine": 0.135
+     "cosine": 0.136
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#74",
@@ -2230,7 +2301,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0149,
-     "cosine": 0.099
+     "cosine": 0.1
     }
    ]
   },
@@ -2252,7 +2323,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.149
+     "cosine": 0.148
     },
     {
      "chunk_id": "asean_ai_governance_ethics_guide_2024#62",
@@ -2304,7 +2375,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0164,
-     "cosine": 0.16
+     "cosine": 0.159
     },
     {
      "chunk_id": "innovate_for_impact_geneva_ai_for_good_2025#1370",
@@ -2319,7 +2390,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0161,
-     "cosine": 0.153
+     "cosine": 0.152
     },
     {
      "chunk_id": "asean_ai_governance_ethics_guide_2024#26",
@@ -2356,7 +2427,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0164,
-     "cosine": 0.32
+     "cosine": 0.321
     },
     {
      "chunk_id": "t_rec_y_3172_201906_i_pdf_e#72",
@@ -2524,7 +2595,7 @@
      "verified_verbatim": true,
      "kind": "quotation",
      "score": 0.0141,
-     "cosine": 0.108
+     "cosine": 0.109
     }
    ]
   }

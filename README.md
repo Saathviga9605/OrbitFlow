@@ -36,7 +36,7 @@
 | | | |
 |---|---|---|
 | **Deep RL in the loop**<br>A permutation-equivariant actor-critic trained with PPO decides beams and power in **2.0 ms**, safety checks included. | **Knows its own limits**<br>An out-of-distribution monitor hands control to a verified rule. On a 6 dB worse channel: **1.72%** late data, against **3.10%** for the AI alone. | **Policy council**<br>4 LLM agents for a regulator, an emergency authority and a data-protection authority, plus an adviser. **70 quotes verified, 1 rejected.** |
-| **Explainable**<br>The real network runs **in your browser**. Change one input and watch its choice change. | **Grounded knowledge base**<br>**74 documents, 4,307 pages**, including five emergency-telecom sources. Every quotation is checked word for word. | **Auditable by design**<br>Every slot and every agent step is written to an append-only trace, with sources. |
+| **Explainable**<br>The real network runs **in your browser**. Change one input and watch its choice change. | **Grounded knowledge base**<br>**77 documents, 4,372 pages**, including five emergency-telecom sources and three UAE national documents. Every quotation is checked word for word. | **Auditable by design**<br>Every slot and every agent step is written to an append-only trace, with sources. |
 | **0 limit breaches**<br>In 30 flood runs, the agents cut breaches of a test power limit from **23.0** slots (AI alone) to **0**. | **4 languages**<br>English, Arabic (right-to-left), Hindi and Tamil, from one switch. | **182 tests**<br>Including tests that the browser model and the browser physics match Python. |
 
 ---
@@ -56,7 +56,7 @@ flowchart LR
     V --> M[Safety-net monitor<br/>OOD z-score · EWMA]
     F --> D[Decide<br/>BRIDGE · PPO]
     M -. hands over to rule .-> D
-    KB[(Knowledge base<br/>74 docs · BM25)] --> P[Policy agent]
+    KB[(Knowledge base<br/>77 docs · BM25)] --> P[Policy agent]
     D --> S[Supervisor<br/>resolve · escalate]
     P --> S
     SA[Safety agent<br/>emergency first] --> S
@@ -99,7 +99,7 @@ flowchart LR
 | **Forecast** | Deep learning (supervised) | **GRU** recurrent network forecasting per-cell demand 3 slots ahead by learning corrections to "repeat the last value", with a causal uncertainty gate. Leak-tested. | `traffic/forecaster.py` |
 | **Safety net** | Out-of-distribution detection | Z-scores of line of sight, link gain and total demand against per-slot training statistics, EWMA-smoothed. Threshold = 99th percentile on training episodes (1% false alarms). Statistical, not a neural network. | `bridge/hybrid.py` |
 | **Agents** | Multi-agent system | Network, Policy, Safety and Supervisor agents, each seeing only its own events, with typed conflicts, fallbacks and escalation. **Rule-based on purpose**, so 10 ms decisions stay predictable. | `agents/supervisor.py` |
-| **Knowledge base** | Retrieval for RAG | BM25 over 12,441 section-aware chunks (TF-IDF, hybrid and dense **bge-small** embeddings evaluated). Verbatim quote verification. | `rag/` |
+| **Knowledge base** | Retrieval for RAG | BM25 over 12,616 section-aware chunks (TF-IDF, hybrid and dense **bge-small** embeddings evaluated). Verbatim quote verification. | `rag/` |
 | **Policy council** | Agentic AI with LLMs | **Claude Haiku 5.5** agents for three institutions plus an adviser, each with RAG, coordinated in two rounds. A second LLM call judges whether each quote supports its claim (**LLM-as-judge**). | `agents/council.py` |
 | **AI's mind** | Explainable AI | The real BRIDGE beam-choice network (17,857 parameters) runs in the browser. Single-input **counterfactuals** show what changes its choices. | `dashboard/frontend/src/mind.js` |
 | **Guard** | No AI, by design | Hard limits in plain, tested code that no model can bypass. | `bam/validator.py` |
@@ -128,7 +128,7 @@ During the flood scenario, events are released **progressively**, and each insti
 
 1. **Verbatim check:** the quote must appear word for word in the cited passage. Otherwise it's rejected and never reaches the adviser.
 2. **Support check (LLM-as-judge):** a second model call labels each quote as *supported*, *partial* or *unsupported* for its claim.
-3. **Gap check (no LLM):** each gap the adviser names is searched across all 74 documents. A gap with no close passage is supported, not proven.
+3. **Gap check (no LLM):** each gap the adviser names is searched across all 77 documents. A gap with no close passage is supported, not proven.
 
 | Recorded runs (3 questions) | Result |
 |---|---|
@@ -181,7 +181,7 @@ Measured on **100 paired test episodes**, averaged over **5 independently traine
 | Forecast error at gradual surges | 76% lower than repeating the last value |
 | Decision plus safety checks | 2.03 ms mean · 2.67 ms p99 · 7.4 ms max (1,000 decisions, one CPU core) |
 | Scenario suite | 10 of 10 scenarios, 35 of 35 pre-written checks |
-| Knowledge base | 74 documents · 4,307 pages · 49 of 49 checked citations verbatim |
+| Knowledge base | 77 documents · 4,372 pages · 50 of 50 checked citations verbatim |
 
 <table>
 <tr>
@@ -198,7 +198,7 @@ Full statistics, ablations and the blocker register are in [docs/REPORT.md](docs
 
 | ITU AI for Good criterion | What OrbitFlow shows | Where |
 |---|---|---|
-| **Knowledge-base quality** | 74 documents (ITU AI Readiness corpus + ITU-R, ITU-T, FCC and emergency-telecom sources), section-aware chunks with page numbers and SHA-256 checksums. Retrieval on 33 gold questions: **97% document recall@5, 94% section recall@5, MRR 0.81**. | `rag/`, `results/kb_report.json` |
+| **Knowledge-base quality** | 77 documents (ITU AI Readiness corpus + ITU-R, ITU-T, FCC, emergency-telecom and UAE national sources), section-aware chunks with page numbers and SHA-256 checksums. Retrieval on 33 gold questions: **97% document recall@5, 94% section recall@5, MRR 0.80**. | `rag/`, `results/kb_report.json` |
 | **Agent capability in error scenarios** | Ten seeded scenarios with faults (agent crashes, malformed output, stale telemetry), fail-closed behaviour and fallbacks; **35/35** pre-written checks observed. The council answers live questions at any moment of the flood. | `scenarios/suite.yaml`, `agents/` |
 | **Policy, standards and gap identification** | Corpus-level gap tests (e.g. no evidence for an emergency exemption from a power limit), adviser-identified gaps typed as responsibility / standard / technology / legislation / coordination / conflicting objectives, each searched in the knowledge base, plus verified global examples. | `results/gaps.json`, `agents/council.py` |
 | **Auditability** | Per-slot JSONL audit of what was proposed, what ran, conflicts and sources; per-step council traces; a human review queue. | `audit/`, `audit/council_trace.jsonl` |

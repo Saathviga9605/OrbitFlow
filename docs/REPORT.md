@@ -190,7 +190,7 @@ Evidence is retrieved once at start-up, so retrieval is outside the per-slot pat
 ## B. Knowledge base
 
 - **Sources:** `CrashingGuru/ITUAIReadiness` at commit `84010da`, directory `simulation/server/knowledge/InputDocs` (MIT repository licence; documents keep their publishers' terms), plus four team-supplied documents: ITU-R SF.358-5, S.1503-4, S.524-8 and FCC 26-26.
-- **Totals:** 76 files, 74 ingested, 4,307 pages, 12,441 chunks. 68 can count as evidence. Five emergency-telecommunications sources were added on 2026-12-06 (Tampere Convention, ITU NETP guidelines, ITU-R M.1637-1, ITU-T E.106, FG-AI4NDM roadmap); emergency priority (R2) now has evidence, and an emergency exemption from a power limit still has none.
+- **Totals:** 79 files, 77 ingested, 4,372 pages, 12,616 chunks. 71 can count as evidence. Three UAE national documents were added on 2026-12-09 (National AI Strategy 2031, AI Charter 2024, Federal Decree-Law No. 3 of 2003 on telecommunications); BM25 document recall@5 stayed at 97%, MRR moved from 0.81 to 0.80. Five emergency-telecommunications sources were added on 2026-12-06 (Tampere Convention, ITU NETP guidelines, ITU-R M.1637-1, ITU-T E.106, FG-AI4NDM roadmap); emergency priority (R2) now has evidence, and an emergency exemption from a power limit still has none.
 - **Failed in both PDF parsers:** `China_AI_Security_Governance_Framework_2025.pdf` (stream ended unexpectedly) and `Kenya_AI_Strategy_2025-2030.pdf` (invalid `/Pages` object). No OCR tool was available.
 - **Excluded from evidence:** `*_summary.txt` and `sample_*.txt`; the source repository itself labels the samples as estimated test data.
 - **Near-duplicates flagged:** UNCTAD chapters 3 and 4 overlap the full report.
