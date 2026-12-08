@@ -62,6 +62,16 @@ SUPPLEMENT_DOCS = {
     "T-FG-AI4NDM-2022-PDF-E.pdf": dict(downloaded="downloaded 2026-12-06", title="ITU/WMO/UNEP FG-AI4NDM: Standardization Roadmap on Natural Disaster Management, Trends and Gaps in Standardization", issuer="ITU-T Focus Group on AI for Natural Disaster Management (ITU, WMO, UNEP)", year=2022, doc_type="technical_report",
                                        url="https://www.itu.int/dms_pub/itu-t/opb/fg/T-FG-AI4NDM-2022-PDF-E.pdf",
                                        scope_note="A focus-group technical report, not an ITU-T Recommendation."),
+    # UAE national documents (added 2026-12-09), shown as their own group in the source library.
+    "UAE-National-Strategy-for-Artificial-Intelligence-2031.pdf": dict(downloaded="downloaded 2026-12-09", category="UAE_National", title="UAE National Strategy for Artificial Intelligence 2031", issuer="UAE Artificial Intelligence Office", year=2018, doc_type="strategy",
+                                                                url="https://ai.gov.ae/wp-content/uploads/2021/07/UAE-National-Strategy-for-Artificial-Intelligence-2031.pdf",
+                                                                scope_note="National strategy; sets objectives and priorities, not binding rules."),
+    "UAEAI-Methaq-EN2-3.pdf": dict(downloaded="downloaded 2026-12-09", category="UAE_National", title="The UAE Charter for the Development and Use of Artificial Intelligence", issuer="UAE Artificial Intelligence Office", year=2024, doc_type="charter",
+                                   url="https://ai.gov.ae/wp-content/uploads/2024/07/UAEAI-Methaq-EN2-3.pdf",
+                                   scope_note="A non-binding charter of twelve principles (July 2024)."),
+    "UAE-Federal-Decree-Law-3-2003-Telecommunications.pdf": dict(downloaded="downloaded 2026-12-09", category="UAE_National", title="UAE Federal Decree-Law No. (3) of 2003 Regulating Telecommunications", issuer="United Arab Emirates (federal legislation)", year=2003, doc_type="law",
+                                                                 url="https://uaelegislation.gov.ae/en/legislations/1132/download",
+                                                                 scope_note="English text from the UAE legislation portal; the Arabic text prevails. Check later amendments before relying on it."),
 }
 
 
@@ -211,7 +221,7 @@ def main(limit=None):
         shas.setdefault(sha, e["doc_id"])
         if name in SUPPLEMENT_DOCS:
             s = SUPPLEMENT_DOCS[name]
-            e.update(title=s["title"], description=s["scope_note"], scope_note=s["scope_note"], issuer=s["issuer"], issuer_basis="printed in document", year=s["year"], year_basis="printed in document", doc_type=s["doc_type"], category="Regulatory_Supplement",
+            e.update(title=s["title"], description=s["scope_note"], scope_note=s["scope_note"], issuer=s["issuer"], issuer_basis="printed in document", year=s["year"], year_basis="printed in document", doc_type=s["doc_type"], category=s.get("category", "Regulatory_Supplement"),
                      source_repository=s["url"], source_commit=s.get("downloaded", "downloaded 2026-11-01"), source_path=s["url"], licence="Publisher's terms; fetched by scripts/fetch_kb.py, not redistributed", role="primary")
         manifest.append(e)
         print(f"{e['extraction'][:12]:12} {e['pages']:5}p {e['chunks']:5}c {name}", flush=True)

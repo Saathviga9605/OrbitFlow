@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from './i18n.jsx';
 
 export const COLORS = {
   OrbitFlow: 'var(--orbit)', 'OrbitFlow hybrid': 'var(--orbit)', 'BRIDGE alone': 'var(--bridge)', BRIDGE: 'var(--bridge)', 'BRIDGE no-forecast': 'var(--static)',
@@ -28,10 +29,11 @@ const ticks = (lo, hi, n = 4) => {
 };
 
 /** Multi-series line chart with a crosshair tooltip. One y axis, recessive grid, direct labels. */
-export function LineChart({ series, height = 240, xLabel, yLabel, marks = [], cursor, onHover, format = (v) => v.toFixed(1), x0 = 0, yMax, yMin }) {
+export function LineChart({ endLabels = true, series, height = 240, xLabel, yLabel, marks = [], cursor, onHover, format = (v) => v.toFixed(1), x0 = 0, yMax, yMin }) {
   const [ref, w] = useWidth();
   const [hover, setHover] = useState(null);
-  const m = { l: 44, r: series.length <= 4 ? 96 : 12, t: 12, b: 34 };
+  const ends0 = endLabels && series.length <= 4;
+  const m = { l: 44, r: ends0 ? 96 : 16, t: 12, b: 34 };
   const n = series[0].values.length;
   const xs = series[0].x || series[0].values.map((_, i) => i + x0);
   const all = series.flatMap((s) => s.values.filter((v) => v != null));
@@ -51,7 +53,7 @@ export function LineChart({ series, height = 240, xLabel, yLabel, marks = [], cu
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      {series.length > 1 && <div className="legend">{series.map((s) => <span key={s.name}><i style={{ background: s.color }} />{s.name}</span>)}</div>}
+      {series.length > 1 && <div className="legend">{series.map((s) => <span key={s.name}><i className={s.dash ? 'dashed' : ''} style={s.dash ? { borderColor: s.color } : { background: s.color }} />{s.name}</span>)}</div>}
       <svg width={w} height={height} onPointerMove={move} onPointerLeave={() => { setHover(null); }} role="img" aria-label={`${yLabel} over ${xLabel}: ${series.map((s) => s.name).join(', ')}`} style={{ display: 'block', touchAction: 'pan-y' }}>
         {ticks(lo, hi).map((t) => <g key={t}><line x1={m.l} x2={w - m.r} y1={Y(t)} y2={Y(t)} stroke="var(--line)" /><text x={m.l - 7} y={Y(t) + 4} textAnchor="end" fill="var(--ink-3)" fontSize="11" fontFamily="var(--mono)">{t}</text></g>)}
         {ticks(xs[0], xs[n - 1], w < 420 ? 4 : 8).map((t) => <text key={t} x={X(t)} y={height - m.b + 15} textAnchor="middle" fill="var(--ink-3)" fontSize="11" fontFamily="var(--mono)">{t}</text>)}
@@ -61,7 +63,7 @@ export function LineChart({ series, height = 240, xLabel, yLabel, marks = [], cu
           ? <rect key={k.label} x={X(k.x)} width={Math.max(0, X(k.to) - X(k.x))} y={m.t} height={height - m.t - m.b} fill={k.color} opacity=".1" />
           : <g key={k.label}><line x1={X(k.x)} x2={X(k.x)} y1={m.t} y2={height - m.b} stroke={k.color} strokeDasharray="3 3" /><text x={X(k.x) + 4} y={m.t + 10} fill={k.color} fontSize="11">{k.label}</text></g>)}
         {series.map((s) => <path key={s.name} className={s.dash ? 'fade' : 'draw'} pathLength={s.dash ? undefined : 1} d={path(s.values)} fill="none" stroke={s.color} strokeWidth={s.width || 2} strokeDasharray={s.dash} strokeLinejoin="round" />)}
-        {series.length <= 4 && ends.map(({ s, y }) => <text key={s.name} x={w - m.r + 6} y={y + 4} fill="var(--ink-2)" fontSize="11" {...(s.name.length > 12 ? { textLength: m.r - 10, lengthAdjust: 'spacingAndGlyphs' } : {})}>{s.name.length > 22 ? s.name.slice(0, 21) + '…' : s.name}</text>)}
+        {ends0 && ends.map(({ s, y }) => <text key={s.name} x={w - m.r + 6} y={y + 4} fill="var(--ink-2)" fontSize="11" {...(s.name.length > 12 ? { textLength: m.r - 10, lengthAdjust: 'spacingAndGlyphs' } : {})}>{s.name.length > 22 ? s.name.slice(0, 21) + '…' : s.name}</text>)}
         {cursor != null && <line x1={X(cursor)} x2={X(cursor)} y1={m.t} y2={height - m.b} stroke="var(--beam)" />}
         {hover != null && <line x1={X(xs[hover])} x2={X(xs[hover])} y1={m.t} y2={height - m.b} stroke="var(--ink-3)" />}
         {hover != null && series.map((s) => s.values[hover] != null && <circle key={s.name} cx={X(xs[hover])} cy={Y(s.values[hover])} r="4" fill={s.color} stroke="var(--surface)" strokeWidth="2" />)}
@@ -199,6 +201,24 @@ export function HexMap({ cells: rawCells, lit, power, load, loadMax, emergency =
           </g>
         </g>}
       </svg>
+    </div>
+  );
+}
+
+/** Key for the 2D cell maps: what each colour and mark means. */
+export function HexLegend() {
+  const { t } = useI18n();
+  const hex = (fill, stroke, sw = 0) => <svg aria-hidden="true" width="26" height="26" viewBox="-13 -13 26 26"><polygon points={hexPath(0, 0, 11.5)} fill={fill} stroke={stroke} strokeWidth={sw} /></svg>;
+  return (
+    <div className="hexlegend">
+      <p className="hexlegend-h">{t('lg.h')}</p>
+      <ul>
+        <li>{hex('rgb(26,31,37)', 'var(--line-strong)', 1.5)}{t('lg.empty')}</li>
+        <li>{hex('rgb(191,123,52)', 'none')}{t('lg.full')}</li>
+        <li><svg aria-hidden="true" width="26" height="26" viewBox="-13 -13 26 26"><polygon points={hexPath(0, 0, 11.5)} fill="rgb(120,90,60)" /><polygon points={hexPath(0, 0, 9)} fill="rgba(95,227,192,.2)" stroke="var(--beam)" strokeWidth="2.2" /></svg>{t('lg.beam')}</li>
+        <li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><polygon points="13,1 6,25 20,25" fill="rgba(95,227,192,.35)" /></svg>{t('lg.cone')}</li>
+        <li><span className="hexlegend-num mono">23</span>{t('lg.num')}</li>
+      </ul>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeroScene from './Hero.jsx';
 import Flow from './Flow.jsx';
-import { COLORS, DotCI, HexMap, LineChart, reducedMotion } from './viz.jsx';
+import { COLORS, DotCI, HexLegend, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
 import { MapView, NONE } from './Net3D.jsx';
 import Mind from './Mind.jsx';
@@ -14,6 +14,7 @@ import { LangProvider, LangSwitch, useI18n } from './i18n.jsx';
 // Five chapters in the menu; each covers several sections, in page order
 const GROUPS = [['chase', ['chase']], ['loop', ['loop', 'mind', 'foresee']], ['mission', ['mission', 'council']], ['trust', ['trust', 'evidence', 'knowledge']], ['lab', ['lab', 'game', 'ops', 'ledger']]];
 const CHAPTERS = GROUPS.flatMap(([, ids]) => ids);
+const TEAM = [['Saathviga', 'https://www.linkedin.com/in/saathvigab/'], ['Balaji', 'https://www.linkedin.com/in/balaji-s-898379219/'], ['Dr. Kaythry', 'https://www.linkedin.com/in/dr-kaythry-pandurangan-03a7a644/']];
 const DECK_URL = 'https://docs.google.com/presentation/d/12WHW4is-kTX3nQN9knXeB8QfXhs2jDtj/edit?usp=sharing&rtpof=true&sd=true';
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -97,11 +98,17 @@ function Chase({ d }) {
   const { t } = useI18n();
   const r = d.flood_replay;
   const clock = useClock(r.meta.T, { speed: 140, start: 40, auto: false });
-  const names = ['Static round-robin', 'Reactive greedy', 'BRIDGE alone'];
-  const SHOW = { 'Static round-robin': t('ctrl.static'), 'Reactive greedy': t('ctrl.reactive'), 'BRIDGE alone': t('ctrl.bridge') };
+  const names = ['Static round-robin', 'BRIDGE alone'];
+  const SHOW = { 'Static round-robin': t('ctrl.static'), 'BRIDGE alone': t('ctrl.bridge') };
   const s = clock.t;
   const qt = (n) => r.runs[n].series.q_rt[s].map((q, i) => q + r.runs[n].series.q_nrt[s][i]);
   const real = d.multirun.conditions['pass:recorded'].policies;
+  // Bars share one scale: the largest value either scheduler reaches anywhere in the replay
+  const scale = useMemo(() => {
+    let w = 1; let th = 1;
+    names.forEach((n) => { const S = r.runs[n].series; S.q_rt.forEach((q, i) => { w = Math.max(w, q.reduce((a, b) => a + b, 0) + S.q_nrt[i].reduce((a, b) => a + b, 0)); th = Math.max(th, S.throughput[i]); }); });
+    return { w, th };
+  }, [r]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="ch" id="chase"><div className="wrap">
       <p className="kicker">{t('chase.kicker')}</p>
@@ -113,21 +120,21 @@ function Chase({ d }) {
           <Waffle late={real['Static round-robin'].rt_sla_violation_servable.mean} label={t('chase.late_fixed')} color="var(--critical)" />
           <Waffle late={real[HY].rt_sla_violation_servable.mean} label={t('chase.late_of')} color="var(--beam)" />
         </div>
-        <p className="vs-simple">{t('chase.vs_simple', { x: (real['Static round-robin'].rt_sla_violation_servable.mean / real[HY].rt_sla_violation_servable.mean).toFixed(0), a: pct(real['Reactive greedy'].rt_sla_violation_servable.mean, 2), b: pct(real[HY].rt_sla_violation_servable.mean, 2) })}</p>
+        <p className="vs-simple">{t('chase.vs_simple', { x: (real['Static round-robin'].rt_sla_violation_servable.mean / real[HY].rt_sla_violation_servable.mean).toFixed(0) })}</p>
       </div>
       <div className="panel" style={{ marginTop: 16 }}>
         <Scrub {...clock} T={r.meta.T} label={`${t('ctl.slot')} ${String(s).padStart(2, '0')} · ${s * r.meta.slot_ms} ms`} />
-        <div className="grid g3" style={{ marginTop: 16 }}>
+        <div className="grid g2" style={{ marginTop: 16 }}>
           {names.map((n) => (
             <div key={n}>
               <HexMap compact cells={r.cells} title={SHOW[n]} beams lit={r.runs[n].series.lit[s]} power={r.runs[n].series.power[s]} load={qt(n)} loadMax={900} />
-              <div className="meter"><span>{t('chase.waiting')}</span><div><i style={{ width: `${Math.min(100, qt(n).reduce((a, b) => a + b, 0) / 200)}%` }} /></div><b className="mono">{(qt(n).reduce((a, b) => a + b, 0) / 1000).toFixed(1)} Mb</b></div>
-              <div className="meter"><span>{t('chase.delivered')}</span><div><i className="alt" style={{ width: `${Math.min(100, r.runs[n].series.throughput[s] / 3)}%` }} /></div><b className="mono">{r.runs[n].series.throughput[s].toFixed(0)} Mbps</b></div>
+              <div className="meter"><span>{t('chase.waiting')}</span><div><i style={{ width: `${(100 * qt(n).reduce((a, b) => a + b, 0)) / scale.w}%` }} /></div><b className="mono">{(qt(n).reduce((a, b) => a + b, 0) / 1000).toFixed(1)} Mb</b></div>
+              <div className="meter"><span>{t('chase.delivered')}</span><div><i className="alt" style={{ width: `${(100 * r.runs[n].series.throughput[s]) / scale.th}%` }} /></div><b className="mono">{r.runs[n].series.throughput[s].toFixed(0)} Mbps</b></div>
             </div>
           ))}
         </div>
+        <HexLegend />
       </div>
-      <p className="insight">{t('chase.insight', { a: pct(real['Reactive greedy'].rt_sla_violation_servable.mean, 2), b: pct(real[HY].rt_sla_violation_servable.mean, 2), c: real[HY].beam_switches_per_slot.mean.toFixed(1), e: real['Reactive greedy'].beam_switches_per_slot.mean.toFixed(1) })}</p>
     </div></section>
   );
 }
@@ -149,7 +156,7 @@ function Foresee({ d }) {
       <div className="grid g2">
         <div className="panel">
           <h4>{t('fore.ramp', { c: ec })}</h4><p className="sub">{t('fore.ramp_sub')}</p>
-          <LineChart height={280} x0={lo} cursor={lo + sweep.t} xLabel={t('ctl.slot')} yLabel="Mbps" series={[{ name: t('fore.actual'), color: 'var(--ink)', values: dem }, { name: t('fore.forecast'), color: 'var(--beam)', values: fc, dash: '5 3' }]} marks={[{ x: 28, label: t('fore.emergency'), color: 'var(--critical)' }]} />
+          <LineChart endLabels={false} height={280} x0={lo} cursor={lo + sweep.t} xLabel={t('ctl.slot')} yLabel="Mbps" series={[{ name: t('fore.actual'), color: 'var(--ink)', values: dem }, { name: t('fore.forecast'), color: 'var(--beam)', values: fc, dash: '5 3' }]} marks={[{ x: 28, label: t('fore.emergency'), color: 'var(--critical)' }]} />
         </div>
         <div className="panel">
           <h4>{t('fore.skill')}</h4><p className="sub">{t('fore.skill_sub', { j: d.predictor_metrics.jump_mbps })}</p>
@@ -680,6 +687,12 @@ function Shell({ d }) {
         <Hero d={d} /><Primer /><Chase d={d} /><Loop d={d} /><Mind d={d} /><Foresee d={d} /><Mission d={d} /><Council d={d} /><SafetyNet d={d} /><Evidence d={d} /><Knowledge d={d} /><Lab d={d} /><Game d={d} /><Console d={d} /><Ledger />
         <footer className="sitefoot">
           <p className="credit">{t('foot.credit')}</p>
+          <div className="team">
+            <p className="team-h">{t('foot.team')}</p>
+            <ul>
+              {TEAM.map(([name, url]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('foot.linkedin', { n: name })}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>{name}</a></li>)}
+            </ul>
+          </div>
           <p><a className="footdeck" href={DECK_URL} target="_blank" rel="noopener noreferrer">{t('foot.deck')} ↗</a></p>
           <p>{t('footer')}</p>
         </footer>

@@ -758,3 +758,21 @@ footer.sitefoot .footdeck:hover { text-decoration: underline; }
 .hero > .hero-partners, [dir="rtl"] .hero > .hero-partners { left: 0; right: 0; margin-left: auto; margin-right: auto; width: max-content; max-width: calc(100% - 40px); }
 @media (max-width: 1040px) { .hero > .hero-partners, [dir="rtl"] .hero > .hero-partners { justify-self: center; align-self: center; margin: 0 auto 24px; } }
 @media (max-width: 1040px) { .hero > .hero-partners { align-items: center; text-align: center; } .hero-logos { justify-content: center; } .hero-logos img.tdra { object-position: center; } }
+
+/* Map key under the problem section's maps */
+.hexlegend { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hexlegend-h { margin: 0 0 10px; font: 600 13px var(--sans); color: var(--ink-2); }
+.hexlegend ul { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; padding: 0; list-style: none; }
+.hexlegend li { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--ink-2); }
+.hexlegend svg { flex: none; }
+.hexlegend-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: var(--raised); font-size: 12px; color: var(--ink-2); }
+/* Dashed line swatch in chart legends */
+.legend i.dashed { background: none !important; border-top: 2px dashed; height: 0 !important; align-self: center; }
+/* Team contacts in the footer */
+footer.sitefoot .team { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+footer.sitefoot .team-h { margin: 0; font-size: 14px; color: var(--ink-3); }
+footer.sitefoot .team ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; margin: 0; padding: 0; list-style: none; }
+footer.sitefoot .team a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+footer.sitefoot .team a svg { color: #0A66C2; background: #fff; border-radius: 2px; }
+footer.sitefoot .team a:hover { border-color: var(--beam); color: var(--beam); }
+.legend i { width: 22px !important; height: 3px !important; border-radius: 2px; } .legend i.dashed { height: 0 !important; border-top: 3px dashed; border-radius: 0; } .legend { gap: 6px 20px; font-size: 13px; }

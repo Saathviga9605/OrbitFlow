@@ -26,12 +26,12 @@ def toy():
 
 
 def test_corpus_is_the_real_repository_with_full_provenance():
-    assert len(KB.manifest) == 76 and len(KB.ingested) >= 70        # 67 repository files + 9 supplementary documents
+    assert len(KB.manifest) == 79 and len(KB.ingested) >= 73        # 67 repository files + 12 supplementary documents
     assert not any(d["doc_id"].startswith("sim_") for d in KB.manifest)
     for d in KB.manifest:
-        supplement = d["category"] == "Regulatory_Supplement"     # official download link, which need not end in the file name
+        supplement = d["category"] in ("Regulatory_Supplement", "UAE_National")     # official download link, which need not end in the file name
         assert len(d["sha256"]) == 64 and (d["source_path"].startswith("https://") if supplement else d["source_path"].endswith(d["filename"]))
-        assert d["source_repository"].endswith("ITUAIReadiness") or d["category"] == "Regulatory_Supplement"
+        assert d["source_repository"].endswith("ITUAIReadiness") or supplement
 
 
 def test_checksums_match_source_files():

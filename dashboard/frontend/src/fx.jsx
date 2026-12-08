@@ -130,7 +130,7 @@ export function DocMap({ docs, active = [] }) {
   const [h, setH] = useState(null);
   const groups = [...new Set(docs.map((d) => d.category))];
   const { t } = useI18n();
-  const NAME = { AI_Strategies: t('doc.cat.strat'), AI_Use_Cases: t('doc.cat.std'), Regulatory_Supplement: t('doc.cat.reg') };
+  const NAME = { AI_Strategies: t('doc.cat.strat'), AI_Use_Cases: t('doc.cat.std'), Regulatory_Supplement: t('doc.cat.reg'), UAE_National: t('doc.cat.uae') };
   return (
     <div className="docmap">
       {groups.map((g) => (
