@@ -754,3 +754,7 @@ footer.sitefoot .footdeck:hover { text-decoration: underline; }
 @media (max-width: 620px) { .hero-logos { flex-wrap: wrap; row-gap: 10px; } .hero-logo-rule { display: none; } .hero-logos img.tdra { height: 30px; flex-basis: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left; } }
 /* Reserve room above the headline for the corner badge, at every desktop width */
 @media (min-width: 1041px) { .hero { padding-top: 150px; } }
+/* Partner badge centred at the top of the hero (left/right 0 + auto margins, so the rise animation keeps its transform) */
+.hero > .hero-partners, [dir="rtl"] .hero > .hero-partners { left: 0; right: 0; margin-left: auto; margin-right: auto; width: max-content; max-width: calc(100% - 40px); }
+@media (max-width: 1040px) { .hero > .hero-partners, [dir="rtl"] .hero > .hero-partners { justify-self: center; align-self: center; margin: 0 auto 24px; } }
+@media (max-width: 1040px) { .hero > .hero-partners { align-items: center; text-align: center; } .hero-logos { justify-content: center; } .hero-logos img.tdra { object-position: center; } }
