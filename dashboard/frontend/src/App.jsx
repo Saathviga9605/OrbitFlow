@@ -63,7 +63,7 @@ function Hero({ d }) {
   return (
     <header className="hero" id="top">
       <div className="hero-partners" role="group" aria-label={t('foot.partners')}>
-        <div className="hero-logos"><img src="brand/ai-for-good.png" alt="AI for Good" /><img src="brand/itu.png" alt="ITU" /></div>
+        <div className="hero-logos"><img src="brand/ai-for-good.png" alt="AI for Good" /><img src="brand/itu.png" alt="ITU" /><span className="hero-logo-rule" aria-hidden="true" /><img className="tdra" src="brand/tdra.png" alt="TDRA, Telecommunications and Digital Government Regulatory Authority" /></div>
         <p>{t('hero.partners')}</p>
       </div>
       <div className="hero-copy">

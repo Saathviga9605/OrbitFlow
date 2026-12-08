@@ -744,3 +744,11 @@ footer.sitefoot p { margin: 0; }
 .cue.deck span { color: var(--beam); }
 footer.sitefoot .footdeck { color: var(--beam); font-size: 15px; font-weight: 600; text-decoration: none; }
 footer.sitefoot .footdeck:hover { text-decoration: underline; }
+
+/* TDRA wordmark in the partner badge: wide, so it sits a little lower than the two square marks */
+.hero-logos img.tdra { height: 40px; }
+.hero-logo-rule { width: 1px; align-self: stretch; margin: 4px 0; background: #C9CFC7; }
+@media (max-width: 520px) { .hero-logos img.tdra { height: 30px; } .hero-logos { flex-wrap: wrap; } }
+@media (max-width: 620px) { .hero > .hero-partners { flex-direction: column; align-items: flex-start; padding: 8px; gap: 8px; } .hero-partners p { max-width: none; padding: 0 6px 4px; } .hero-logos { flex-wrap: nowrap; } .hero-logos img { height: 38px; } .hero-logos img.tdra { height: 28px; } }
+@media (max-width: 1040px) { .hero > .hero-partners { flex-direction: column; align-items: flex-start; padding: 8px; gap: 8px; } .hero-partners p { max-width: none; padding: 0 6px 4px; } }
+@media (max-width: 620px) { .hero-logos { flex-wrap: wrap; row-gap: 10px; } .hero-logo-rule { display: none; } .hero-logos img.tdra { height: 30px; flex-basis: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left; } }

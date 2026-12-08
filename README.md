@@ -280,6 +280,17 @@ Live simulations, live council questions and "Ask the documents" need the API; t
 </details>
 
 <details>
+<summary><b>One offline HTML file (no server, no internet)</b></summary>
+
+```bash
+cd dashboard/frontend
+npm run build:offline      # -> dist_offline/OrbitFlow_offline.html (about 7 MB)
+```
+
+Everything the static site shows (code, fonts, logos and all recorded results) is packed into one file that opens by double-clicking, even with no internet. As on a static host, features that need the Python API stay off.
+</details>
+
+<details>
 <summary><b>Language-model keys for live council questions</b></summary>
 
 Create `OrbitFlow/.env` (git- and Docker-ignored). Any OpenAI-compatible gateway works:

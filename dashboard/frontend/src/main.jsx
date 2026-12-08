@@ -22,6 +22,9 @@ function Root() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
   useEffect(() => {
+    // The single-file offline build embeds every result file in window.__OF_DATA__ (see make_offline.mjs)
+    const pre = window.__OF_DATA__;
+    if (pre) { setData(Object.fromEntries(FILES.map((f) => [f, pre[f]]))); return; }
     Promise.all(FILES.map((f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(f); return r.text(); }).then((t) => JSON.parse(t.replace(/([:[,]\s*)NaN(?=\s*[,\]}])/g, '$1null')))))
       .then((all) => setData(Object.fromEntries(FILES.map((f, i) => [f, all[i]]))))
       .catch((e) => setErr(String(e.message)));
