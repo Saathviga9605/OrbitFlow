@@ -418,4 +418,7 @@ EN = {
     "foot.partners": "Hackathon hosts",
     "foot.credit": "Built for the ITU AI for Good hackathon, jointly hosted by ITU and the UAE’s Telecommunications and Digital Government Regulatory Authority (TDRA). With thanks to TDRA for its support.",
     "hero.partners": "ITU AI for Good Hackathon, hosted by ITU and TDRA",
+    "hero.deck": "Presentation",
+    "hero.deck_aria": "Open the OrbitFlow presentation in a new tab",
+    "foot.deck": "View the OrbitFlow presentation",
 }

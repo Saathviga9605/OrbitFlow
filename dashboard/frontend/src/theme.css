@@ -737,3 +737,10 @@ footer.sitefoot p { margin: 0; }
 .hero > .hero-partners { position: absolute; z-index: 3; top: 28px; right: clamp(20px, 5vw, 72px); margin: 0; }
 [dir="rtl"] .hero > .hero-partners { right: auto; left: clamp(20px, 5vw, 72px); }
 @media (max-width: 1040px) { .hero > .hero-partners { position: static; align-self: flex-start; margin: 0 0 24px; } }
+
+/* Presentation link */
+.cue.deck { display: inline-flex; align-items: center; gap: 8px; border-color: rgba(95,227,192,.5); }
+.cue.deck svg { flex: none; }
+.cue.deck span { color: var(--beam); }
+footer.sitefoot .footdeck { color: var(--beam); font-size: 15px; font-weight: 600; text-decoration: none; }
+footer.sitefoot .footdeck:hover { text-decoration: underline; }

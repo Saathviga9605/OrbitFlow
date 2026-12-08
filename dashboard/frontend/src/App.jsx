@@ -14,6 +14,7 @@ import { LangProvider, LangSwitch, useI18n } from './i18n.jsx';
 // Five chapters in the menu; each covers several sections, in page order
 const GROUPS = [['chase', ['chase']], ['loop', ['loop', 'mind', 'foresee']], ['mission', ['mission', 'council']], ['trust', ['trust', 'evidence', 'knowledge']], ['lab', ['lab', 'game', 'ops', 'ledger']]];
 const CHAPTERS = GROUPS.flatMap(([, ids]) => ids);
+const DECK_URL = 'https://docs.google.com/presentation/d/12WHW4is-kTX3nQN9knXeB8QfXhs2jDtj/edit?usp=sharing&rtpof=true&sd=true';
 const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Data keys used in results files -> translation keys for their display names
@@ -69,7 +70,7 @@ function Hero({ d }) {
         <p className="kicker">{t('hero.kicker')}</p>
         <h1>{t('hero.h1a')}<br />{t('hero.h1b')}<br /><em>{t('hero.h1c')}</em></h1>
         <p className="lede">{t('hero.lede')}</p>
-        <div className="hero-cta"><a className="cue" href="#loop">{t('hero.cta1')}</a><a className="cue ghost" href="#ops">{t('hero.cta2')}</a></div>
+        <div className="hero-cta"><a className="cue" href="#loop">{t('hero.cta1')}</a><a className="cue ghost" href="#ops">{t('hero.cta2')}</a><a className="cue ghost deck" href={DECK_URL} target="_blank" rel="noopener noreferrer" aria-label={t('hero.deck_aria')}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></svg>{t('hero.deck')} <span aria-hidden="true">↗</span></a></div>
         <dl className="hero-stats">
           <div><dt>{t('hero.stat1')}</dt><dd dir="ltr"><Count to={real['Static round-robin'].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /> <span>→</span> <Count to={real[HY].rt_sla_violation_servable.mean * 100} format={(v) => `${v.toFixed(2)}%`} /></dd></div>
           <div><dt>{t('hero.stat2')}</dt><dd dir="ltr"><Count to={d.study_latency.critical_path_total.mean} format={(v) => `${v.toFixed(1)} ms`} /></dd></div>
@@ -679,6 +680,7 @@ function Shell({ d }) {
         <Hero d={d} /><Primer /><Chase d={d} /><Loop d={d} /><Mind d={d} /><Foresee d={d} /><Mission d={d} /><Council d={d} /><SafetyNet d={d} /><Evidence d={d} /><Knowledge d={d} /><Lab d={d} /><Game d={d} /><Console d={d} /><Ledger />
         <footer className="sitefoot">
           <p className="credit">{t('foot.credit')}</p>
+          <p><a className="footdeck" href={DECK_URL} target="_blank" rel="noopener noreferrer">{t('foot.deck')} ↗</a></p>
           <p>{t('footer')}</p>
         </footer>
       </main>

@@ -403,4 +403,7 @@ HI = {
     "foot.partners": "हैकाथॉन के आयोजक",
     "foot.credit": "ITU AI for Good हैकाथॉन के लिए बनाया गया, जिसकी मेज़बानी ITU और UAE के दूरसंचार एवं डिजिटल सरकार नियामक प्राधिकरण (TDRA) ने मिलकर की। TDRA के सहयोग के लिए धन्यवाद।",
     "hero.partners": "ITU AI for Good हैकाथॉन, ITU और TDRA द्वारा आयोजित",
+    "hero.deck": "प्रेज़ेंटेशन",
+    "hero.deck_aria": "OrbitFlow प्रेज़ेंटेशन नए टैब में खोलें",
+    "foot.deck": "OrbitFlow प्रेज़ेंटेशन देखें",
 }
