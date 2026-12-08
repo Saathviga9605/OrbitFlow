@@ -18,7 +18,7 @@ EN = {
     "ctrl.nofc": "AI without forecast", "ctrl.bridge": "OrbitFlow AI", "ctrl.alone": "AI, no agents", "ctrl.orbitflow": "OrbitFlow",
     "ctrl.with_agents": "OrbitFlow, with agents", "ctrl.simple_short": "Simple",
     # hero
-    "hero.kicker": "AI for satellite internet in a disaster", "hero.h1a": "Too many calls.", "hero.h1b": "Too few beams.", "hero.h1c": "No time to wait.",
+    "hero.kicker": "AI for satellite internet in a disaster", "hero.h1a": "Too many cells.", "hero.h1b": "Too few beams.", "hero.h1c": "No time to wait.",
     "hero.lede": "When disaster cuts the ground networks, a satellite becomes the lifeline, but it can’t serve everyone at once. OrbitFlow’s AI decides where its beams go, in milliseconds, while safety checks and AI policy advisers keep every decision within its limits and open to review.",
     "hero.cta1": "See how it works", "hero.cta2": "Run a scenario",
     "hero.stat1": "Data late when a beam could reach it: simple rotation → OrbitFlow", "hero.stat2": "Time to decide and check", "hero.stat3": "Power-limit breaches in a flood",
