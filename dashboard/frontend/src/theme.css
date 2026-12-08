@@ -752,3 +752,5 @@ footer.sitefoot .footdeck:hover { text-decoration: underline; }
 @media (max-width: 620px) { .hero > .hero-partners { flex-direction: column; align-items: flex-start; padding: 8px; gap: 8px; } .hero-partners p { max-width: none; padding: 0 6px 4px; } .hero-logos { flex-wrap: nowrap; } .hero-logos img { height: 38px; } .hero-logos img.tdra { height: 28px; } }
 @media (max-width: 1040px) { .hero > .hero-partners { flex-direction: column; align-items: flex-start; padding: 8px; gap: 8px; } .hero-partners p { max-width: none; padding: 0 6px 4px; } }
 @media (max-width: 620px) { .hero-logos { flex-wrap: wrap; row-gap: 10px; } .hero-logo-rule { display: none; } .hero-logos img.tdra { height: 30px; flex-basis: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left; } }
+/* Reserve room above the headline for the corner badge, at every desktop width */
+@media (min-width: 1041px) { .hero { padding-top: 150px; } }
