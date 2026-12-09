@@ -89,6 +89,8 @@ flowchart LR
 
 ![Interactive architecture diagram, with each step tagged by AI technique](docs/assets/architecture.png)
 
+![The agents up close: the real-time lane and the policy-council lane, with one agent's permissions, prohibitions and fallback shown](docs/assets/agents.png)
+
 ---
 
 ## The AI inside
@@ -185,7 +187,7 @@ Measured on **100 paired test episodes**, averaged over **5 independently traine
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/flood.png" alt="Flood replay in 3D at the moment the 22 W cap arrives"><br><sub><b>Flood replay.</b> At slot 50 the cap arrives; OrbitFlow keeps every border beam within 22 W.</sub></td>
+<td width="50%"><img src="docs/assets/flood.png" alt="Flood replay in 3D at the moment the 22 W cap arrives"><br><sub><b>Flood replay.</b> At slot 50 the cap arrives; OrbitFlow keeps every border beam within 22 W, and the guard's repair is shown for the slot.</sub></td>
 <td width="50%"><img src="docs/assets/results.png" alt="Results: 18 of 20 conditions and the stress explorer"><br><sub><b>Results.</b> All seven controllers on the same episodes, the 18-of-20 scoreboard and a stress explorer.</sub></td>
 </tr>
 </table>

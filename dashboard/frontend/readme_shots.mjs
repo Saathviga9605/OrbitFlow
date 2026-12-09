@@ -1,0 +1,31 @@
+// README screenshots: node readme_shots.mjs <outdir>  (server on :8000 serving dist)
+import puppeteer from 'puppeteer-core';
+const out = process.argv[2];
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'], headless: 'new' });
+const p = await b.newPage();
+const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.setViewport({ width: 1440, height: 842 });
+await p.goto('http://127.0.0.1:8000/', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#ledger', { timeout: 60000 });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+await wait(4000);
+await p.screenshot({ path: `${out}/hero.png` });
+const go = async (sel, name, prep) => {
+  await p.setViewport({ width: 1440, height: 2400 });
+  await p.addStyleTag({ content: '.topnav,.scrollbar{display:none!important}' });
+  await p.evaluate((s) => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(s).scrollIntoView({ block: 'start' }); }, sel);
+  await wait(500);
+  await p.evaluate(() => document.querySelectorAll('.reveal').forEach((e) => e.classList.add('in')));
+  if (prep) await p.evaluate(prep);
+  await wait(2500);
+  const el = await p.$(sel); await el.screenshot({ path: `${out}/${name}.png` });
+  console.log('ok', name);
+};
+await go('.flow', 'architecture');
+await go('.agents', 'agents', () => { const n = document.querySelector('.agents .ag-node'); n && n.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+await go('#mind', 'mind');
+await go('.net-panel', 'safety_net');
+await go('#council', 'council');
+await go('#mission', 'flood', () => { const c = [...document.querySelectorAll('#mission .chip')].find((x) => x.textContent.startsWith('Cap arrives')); c && c.click(); });
+await go('#evidence', 'results');
+console.log('errors', errs);
+await b.close();
