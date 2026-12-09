@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HeroScene from './Hero.jsx';
 import Flow from './Flow.jsx';
+import AgentMap from './Agents.jsx';
 import { COLORS, DotCI, HexLegend, HexMap, LineChart, reducedMotion } from './viz.jsx';
 import { Count, DemandStrip, Dial, DocMap, Dumbbell, LabScene, ScrollBar, useApi, useReveal, Waffle } from './fx.jsx';
 import { MapView, NONE } from './Net3D.jsx';
@@ -177,6 +178,7 @@ function Loop({ d }) {
       <h2>{t('loop.h2')}</h2>
       <p className="lede">{t('loop.lede')}</p>
       <Flow d={d} />
+      <AgentMap d={d} />
     </div></section>
   );
 }
