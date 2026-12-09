@@ -820,3 +820,4 @@ footer.sitefoot .team a:hover { border-color: var(--beam); color: var(--beam); }
   .ag-link i::after, [dir="rtl"] .ag-link i::after { right: auto; left: 50%; top: auto; bottom: -10px; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--line-strong); }
 }
 @media (max-width: 560px) { .ag-row3 { grid-template-columns: minmax(0, 1fr); } .ag-merge { width: 2px; height: 22px; border: 0; background: var(--line-strong); border-radius: 0; } .ag-merge::before { display: none; } .ag-detail dl { grid-template-columns: minmax(0, 1fr); } }
+.doctip { transform: translate(-50%, calc(-100% - 8px)); white-space: normal; width: max-content; max-width: 240px; line-height: 1.4; }

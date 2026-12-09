@@ -128,17 +128,23 @@ export function Dial({ value, max, label, display, color = 'var(--beam)' }) {
 /** One dot per document, grouped by category. */
 export function DocMap({ docs, active = [] }) {
   const [h, setH] = useState(null);
+  const box = useRef(null);
   const groups = [...new Set(docs.map((d) => d.category))];
   const { t } = useI18n();
   const NAME = { AI_Strategies: t('doc.cat.strat'), AI_Use_Cases: t('doc.cat.std'), Regulatory_Supplement: t('doc.cat.reg'), UAE_National: t('doc.cat.uae') };
+  const show = (d, e) => {
+    const r = e.currentTarget.getBoundingClientRect(), b = box.current.getBoundingClientRect();
+    setH({ d, x: Math.min(Math.max(r.left - b.left + r.width / 2, 120), b.width - 120), y: r.top - b.top });
+  };
   return (
-    <div className="docmap">
+    <div className="docmap" ref={box} style={{ position: 'relative' }} onPointerLeave={() => setH(null)}>
       {groups.map((g) => (
         <div key={g}><h5>{NAME[g] || g}</h5><div className="docs">
-          {docs.filter((d) => d.category === g).map((d, i) => { const s = 8 + Math.sqrt(d.pages) * 1.5; return <i key={d.doc_id} className={active.length ? (active.includes(d.doc_id) ? 'hit' : 'dim') : ''} style={{ width: s, height: s, animationDelay: `${i * 18}ms` }} onPointerEnter={() => setH(d)} onPointerLeave={() => setH(null)} />; })}
+          {docs.filter((d) => d.category === g).map((d, i) => { const s = 8 + Math.sqrt(d.pages) * 1.5; return <i key={d.doc_id} tabIndex={0} role="button" aria-label={d.title} className={active.length ? (active.includes(d.doc_id) ? 'hit' : 'dim') : ''} style={{ width: s, height: s, animationDelay: `${i * 18}ms`, cursor: 'pointer' }} onPointerEnter={(e) => show(d, e)} onClick={(e) => show(d, e)} onFocus={(e) => show(d, e)} onBlur={() => setH(null)} />; })}
         </div></div>
       ))}
-      <p className="note" style={{ minHeight: 22, margin: '10px 0 0' }}>{h ? `${h.title} · ${h.pages} ${t('tbl.pages')}` : t('doc.hover')}</p>
+      {h && <div className="tip doctip" style={{ left: h.x, top: h.y }}><b>{h.d.title}</b><br /><span className="mono">{h.d.issuer ? `${h.d.issuer} · ` : ''}{h.d.year ? `${h.d.year} · ` : ''}{h.d.pages} {t('tbl.pages')}</span></div>}
+      <p className="note" style={{ minHeight: 22, margin: '10px 0 0' }}>{h ? `${h.d.title} · ${h.d.pages} ${t('tbl.pages')}` : t('doc.hover')}</p>
     </div>
   );
 }

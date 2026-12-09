@@ -206,7 +206,15 @@ def validate_citations(kb: KnowledgeBase, citations: list[dict]) -> list[dict]:
     return bad
 
 
-STOP = set("a an and any are as at be best can could did do does for from give good has have how i if in into is it its me my of on or our please should tell that the their them there these this to us was we what when where which who why will with would you your".split())
+STOP = set("a an and any are as at be best can could did do does for from give good has have how i if in into is it its me my of on or our please should tell that the their them there these this to us was we what when where which who why will with would you your about regarding concerning under related relating per according say says mention mentioned document documents".split())
+
+# Plain-language words mapped to how regulatory texts phrase them (one group = one concept).
+SYNONYMS = [
+    {"rule", "regulation", "regulatory", "recommendation", "requirement", "shall", "standard", "law", "provision", "decree"},
+    {"limit", "maximum", "max", "permissible", "ceiling", "cap", "threshold", "exceed", "not exceed"},
+    {"telecommunication", "telecom", "radio", "radiocommunication", "spectrum", "satellite", "itu", "frequency"},
+    {"power", "eirp", "flux", "pfd", "dbw", "watt", "transmit"},
+]
 
 
 def _stem(w: str) -> str:
@@ -220,6 +228,15 @@ def _terms(text: str) -> set:
     return {_stem(w) for w in TOKEN.findall(text.lower()) if w not in STOP and len(w) > 1}
 
 
+_GROUPS = [{_stem(w) for w in g} for g in SYNONYMS]
+
+
+def _cover(want: set, have: set) -> float:
+    """Share of the question's concepts present; a concept counts if the word or a listed synonym appears."""
+    hit = sum(1 for w in want if w in have or any(w in g and g & have for g in _GROUPS))
+    return hit / len(want)
+
+
 def ask(kb: KnowledgeBase, query: str, k: int = 3, min_passage: float = 0.67, min_sentence: float = 0.67) -> GroundedAnswer:
     """Free-text question. A quote must share most of the question's content words, or the answer is 'not supported'."""
     want = _terms(query)
@@ -227,10 +244,10 @@ def ask(kb: KnowledgeBase, query: str, k: int = 3, min_passage: float = 0.67, mi
         return GroundedAnswer(query, False, "The knowledge base does not support this claim: the question has no searchable terms.")
     scored = []
     for p in kb.retrieve(query, 150, eligible_only=True):
-        if len(want & _terms(p.text)) / len(want) < min_passage:
+        if _cover(want, _terms(p.text)) < min_passage:
             continue
         for s in re.split(r"(?<=[.!?;])\s+", p.text):
-            cover = len(want & _terms(s)) / len(want)
+            cover = _cover(want, _terms(s))
             if cover >= min_sentence and 6 <= len(s.split()) <= 40:
                 scored.append((cover, p.score, p, s))
     scored.sort(key=lambda x: (-x[0], -x[1]))
