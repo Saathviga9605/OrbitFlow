@@ -449,6 +449,10 @@ function LiveRun({ cap, fade }) {
         <div className="stat"><b>{res.kpis.cap_violation_slots}</b><span>{t('live.breach')}</span></div>
         <div className="stat"><b>{res.kpis.human_reviews}</b><span>{t('live.human')}</span></div>
       </div>}
+      {res?.human_review?.length > 0 && <div className="hrq" style={{ marginTop: 12 }}><h5 style={{ margin: '0 0 6px', font: '500 13px var(--sans)', color: 'var(--ink-2)' }}>{t('live.hr_h', { n: res.human_review.length })}</h5><ul style={{ margin: 0, paddingInlineStart: 18, fontSize: 13, lineHeight: 1.5 }}>
+        {res.human_review.map((h, i) => { const w = (o) => Object.entries(o || {}).map(([c, v]) => `${v.toFixed(1)} W`).join(' + ') || '–';
+          return <li key={i}><b className="mono">{t('live.hr_slot', { s: h.slot, c: (h.cells || []).join(', ') })}</b>{' · '}{h.kind === 'sustained_shortfall' ? t('live.hr_short', { d: h.demand_mbps.toFixed(0), cap: h.capacity_mbps.toFixed(0) }) : h.kind === 'cap_conflict' ? t('live.hr_cap', { p: w(h.proposed_w), f: w(h.final_w) }) : t('live.hr_other', { r: h.reason })}</li>; })}
+      </ul></div>}
       {res && <p className="note" style={{ margin: '8px 0 0' }}>{t('live.done', { s: (res.ms / 1000).toFixed(1) })} <code>{res.experiment_id}</code></p>}
     </div>
   );

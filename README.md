@@ -9,7 +9,7 @@
 [![Tests](https://img.shields.io/badge/tests-182%20passing-2ea44f)](#testing)
 [![Deep RL](https://img.shields.io/badge/Deep%20RL-PPO-b48cff)](#the-ai-inside)
 [![LLM agents](https://img.shields.io/badge/LLM%20agents-Claude%20Haiku%205.5-ff9f5a)](#policy-council-llm-agents-that-cite-their-sources)
-[![RAG](https://img.shields.io/badge/RAG-74%20documents-f2d16b)](#the-ai-inside)
+[![RAG](https://img.shields.io/badge/RAG-77%20documents-f2d16b)](#the-ai-inside)
 [![ITU-T Y.3172](https://img.shields.io/badge/ITU--T-Y.3172%20mapped-1f6feb)](#itu-alignment)
 [![Languages](https://img.shields.io/badge/UI-EN%20%7C%20AR%20%7C%20HI%20%7C%20TA-5fe3c0)](#whats-in-the-app)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)](https://www.python.org/)
@@ -220,17 +220,18 @@ The web app tells the story in **five chapters**: *The problem · How the AI dec
 
 | Section | What you see |
 |---|---|
-| **Hero + "OrbitFlow in 30 seconds"** | A 3D satellite story in four acts (observe, forecast, decide, check), then three plain-language steps for newcomers |
-| **The problem** | The same demand under three schedulers, and a 100-dot comparison of late data |
-| **How the AI decides** | Interactive architecture diagram with every step tagged by AI technique; select one for its model, role, permissions, latency and code |
+| **Hero + "What does OrbitFlow do?"** | A 3D satellite story in four acts (observe, forecast, decide, check), the AI for Good, ITU and TDRA badge, a link to the presentation, then three plain-language steps for newcomers |
+| **The problem** | The same demand under fixed rotation and OrbitFlow, with a map key and bars on one shared scale |
+| **How the AI decides** | Interactive architecture diagram with every step tagged by AI technique; select one for its model, role, permissions, latency and code. Below it, **the agents up close**: the real-time lane (network, policy, safety, supervisor, guard, twin) and the policy-council lane. Hover, tap or focus an agent for what it may do, what it must never do, its failure modes and its fallback |
 | **Inside the AI's mind** | The real network running in the browser: rankings, counterfactual what-ifs and a "can you fool it?" monitor test |
 | **Seeing demand coming** | Forecast against actual demand |
 | **A flood, second by second** | Scrubbable 3D/2D replay of what each agent knew, with an audit record per slot |
 | **Policy council** | Summary card by default; the full deliberation, evidence and trace on request; live questions when the API is running |
 | **Safety net** | The monitor's score, the threshold and the hand-over moment, with beams turning gold |
 | **Does it work?** | The 18/20 scoreboard, a stress explorer over 20 conditions, multi-run results and ablations |
-| **The rulebook** | Ask the documents in your own words and get exact quotations |
-| **Try it · Play · Console** | A what-if grid, a game where you play the satellite against the AI, and a chart-first operations console |
+| **The rulebook** | Ask the documents in your own words and get exact quotations, or an honest "not supported". The source library shows one dot per document, grouped into strategies, standards, regulation and UAE national documents; hover or tap a dot for its title, issuer, year and pages |
+| **Try it · Play · Console** | A what-if grid, a live simulation with your own power cap, fade and traffic seed (each case sent to a human is listed with its slot, cells and reason), a game where you play the satellite against the AI, and a chart-first operations console |
+| **Footer** | Hackathon credit, presentation link and team contacts |
 
 **Exhibition stage (Windows):** after building, double-click `Start_OrbitFlow_Stage.bat`. It replays recorded data offline in full screen, restarts its local server if it crashes or stops answering, and logs to `logs/stage.log`.
 
@@ -315,7 +316,7 @@ Interactive docs are at <http://localhost:8000/docs> while the server runs.
 | `GET` | `/api/health` | Service and model status |
 | `POST` | `/api/simulate?cap_w=22&fade_db=6&seed=42&agents=true` | Run the flood scenario through the full pipeline |
 | `POST` | `/api/council?q=...&slot=52` | Policy council at a moment of the flood (needs a model key; about a minute) |
-| `POST` | `/api/ask?q=...` | Grounded answer from the knowledge base, as quotations only |
+| `POST` | `/api/ask?q=...` | Grounded answer from the knowledge base, as quotations only. No LLM: a sentence is quoted only if it covers most of the question's concepts. Filler words are ignored and a short list of regulatory synonyms counts (for example, *rules* matches *recommendation* or *shall*, *limit* matches *maximum permissible*) |
 | `GET` | `/api/results/{name}` | Any result file, such as `multirun` or `kb_report` |
 | `POST` | `/api/scenarios/{id}/run` | Run a suite scenario (S1–S10) |
 | `POST` | `/api/policy/run?profile=ae-demo&cap_w=16` | Flood under a (customised) policy profile |
@@ -470,6 +471,10 @@ We report what doesn't work as clearly as what does.
 - ITU/WMO/UNEP FG-AI4NDM, *Standardization Roadmap on Natural Disaster Management*, 2022.
 
 ## Acknowledgements
+
+Built for the ITU AI for Good hackathon, jointly hosted by ITU and the UAE's Telecommunications and Digital Government Regulatory Authority (TDRA). With thanks to TDRA for its support.
+
+**Team OrbitFlow:** [Saathviga](https://www.linkedin.com/in/saathvigab/), [Balaji](https://www.linkedin.com/in/balaji-s-898379219/) and [Dr. Kaythry](https://www.linkedin.com/in/dr-kaythry-pandurangan-03a7a644/) · [Presentation](https://docs.google.com/presentation/d/12WHW4is-kTX3nQN9knXeB8QfXhs2jDtj/edit?usp=sharing&rtpof=true&sd=true)
 
 The knowledge base draws on the [ITUAIReadiness](https://github.com/CrashingGuru/ITUAIReadiness) document repository (MIT licence), along with ITU-R, ITU-T, ITU-D, FCC, IFRC and UN publications.
 

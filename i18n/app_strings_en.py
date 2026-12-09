@@ -127,7 +127,7 @@ EN = {
     "tbl.gain": "Satellite antenna gain", "tbl.limit_beam": "Typical limit per beam", "tbl.br_with": "Breaches with agents", "tbl.br_without": "Breaches without",
     "tbl.rain": "Rain fade", "tbl.test_limit": "Test limit", "tbl.bites": "Slots where limit bites",
     "live.h4": "Run it live", "live.seed": "Traffic seed", "live.busy": "Simulating…", "live.go": "Simulate {cap}, {fade} dB",
-    "live.em": "emergency data served", "live.wait": "average wait", "live.breach": "limit breaches", "live.human": "sent to a human", "live.done": "Newly executed in {s} s · run",
+    "live.hr_h": "Sent to a human ({n})", "live.hr_slot": "Slot {s}, cells {c}", "live.hr_short": "Emergency cells short of capacity for 5 slots: {d} Mbps needed, {cap} Mbps available.", "live.hr_cap": "Power cap vs emergency: wanted {p}, allowed {f}. No document allows an exemption, so a person must decide.", "live.hr_other": "Flagged for review: {r}", "live.em": "emergency data served", "live.wait": "average wait", "live.breach": "limit breaches", "live.human": "sent to a human", "live.done": "Newly executed in {s} s · run",
     # game
     "game.kicker": "Your turn", "game.h2": "You be the satellite. Can you beat the AI?",
     "game.lede": "Pick {k} areas to light. Keep the people waiting served, and watch for the flood. Your choices run through the same simulator as OrbitFlow, slowed {n} times so a human can play.",
